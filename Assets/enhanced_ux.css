@@ -1,0 +1,677 @@
+/* ==========================================================================
+   Enhanced SwarmUI UX v2.1.0 — 100% Native Swarm Classic Styling
+   Strictly additive; inherits SwarmUI's native dark-surface variables & buttons.
+   Zero blur-overlay filters, zero neon/glass overrides, zero layout hijacking.
+   ========================================================================== */
+
+:root {
+    --eux-bg: var(--background, #1a1b20);
+    --eux-surface: var(--background-soft, #24262e);
+    --eux-surface-hover: var(--background-gray, #2f323d);
+    --eux-border: var(--light-border, #3e4250);
+    --eux-text: var(--text, #e5e7ef);
+    --eux-muted: var(--text-soft, #a0a6b8);
+    --eux-active-border: var(--emphasis, #6c8cff);
+    --eux-danger-bg: #5a2228;
+    --eux-danger-border: #8d3741;
+}
+
+/* ==========================================================================
+   Shared Native Controls & Bilingual Labels
+   ========================================================================== */
+.eux-ico {
+    display: inline-block;
+    vertical-align: -2px;
+    flex-shrink: 0;
+}
+
+.eux-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-surface);
+    color: var(--eux-text);
+    font-size: 0.8rem;
+    line-height: 1.25;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.eux-btn:hover {
+    background: var(--eux-surface-hover);
+    border-color: var(--eux-active-border);
+}
+
+.eux-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.eux-btn-sm {
+    padding: 3px 8px;
+    font-size: 0.76rem;
+}
+
+.eux-btn-primary,
+.eux-btn-active {
+    border-color: var(--eux-active-border);
+    background: var(--eux-surface-hover);
+}
+
+.eux-btn-danger {
+    background: var(--eux-danger-bg);
+    border-color: var(--eux-danger-border);
+    color: #ffdce0;
+}
+
+.eux-btn-danger:hover {
+    background: #6f2931;
+    border-color: #b44b57;
+}
+
+.eux-select,
+.eux-input {
+    padding: 3px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-bg);
+    color: var(--eux-text);
+    font-size: 0.78rem;
+}
+
+.eux-bi-ru {
+    font-size: 0.86em;
+    opacity: 0.68;
+    font-weight: 400;
+}
+
+.eux-ru-sub {
+    display: inline;
+    margin-left: 4px;
+    font-size: 0.82em;
+    opacity: 0.62;
+    font-weight: 400;
+    pointer-events: none;
+}
+
+.eux-badge-inline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--eux-surface-hover);
+    border: 1px solid var(--eux-border);
+    color: var(--eux-text);
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+/* ==========================================================================
+   Module 1: Smart ComfyUI Paths & Auto-Scan (Server Configuration)
+   ========================================================================== */
+.eux-paths-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    margin: 6px 0 10px 0;
+    border: 1px solid var(--eux-border);
+    border-radius: 4px;
+    background: var(--eux-surface);
+    color: var(--eux-text);
+}
+
+.eux-paths-bar-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    margin-right: 4px;
+}
+
+.eux-paths-bar-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.eux-paths-note {
+    width: 100%;
+    font-size: 0.76rem;
+    color: var(--eux-muted);
+    margin-top: 2px;
+}
+
+.eux-path-hint {
+    display: block;
+    margin: -2px 0 6px 0;
+    padding: 1px 0 2px 8px;
+    border-left: 2px solid var(--eux-border);
+    background: transparent;
+    box-shadow: none;
+    color: var(--eux-muted);
+    font-size: 0.74rem;
+    line-height: 1.35;
+}
+
+.eux-path-hint code {
+    color: var(--eux-muted);
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
+}
+
+.eux-missing-folder-box {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--eux-danger-border);
+    border-radius: 4px;
+    background: var(--eux-bg);
+    font-size: 0.78rem;
+}
+
+/* ==========================================================================
+   Module 2: Inputs Parameter Groups — Lightweight "Group Active / Ungroup"
+   ========================================================================== */
+#main_inputs_area.eux-groups-flex {
+    display: flex;
+    flex-direction: column;
+}
+
+.eux-groups-toolbar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--eux-border);
+    overflow-x: auto;
+}
+
+.eux-preset-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-surface);
+    color: var(--eux-muted);
+    font-size: 0.68rem;
+    font-weight: 400;
+    vertical-align: middle;
+}
+
+/* ==========================================================================
+   Module 3: Always-Ready Multi-Select + Native Delete (Zero Hover Flicker)
+   ========================================================================== */
+.eux-trash-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.eux-selectable-card {
+    position: relative;
+}
+
+.eux-select-check {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 6;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.1s ease;
+}
+
+.eux-selectable-card:hover > .eux-select-check,
+.eux-select-check:checked,
+.eux-select-check:focus {
+    opacity: 1;
+}
+
+/* Details List / Compact List mode: inline checkbox to the LEFT of the row (never overlaps text) */
+.eux-selectable-card.eux-list-row {
+    display: flex;
+    align-items: center;
+}
+
+.eux-selectable-card.eux-list-row > .eux-select-check {
+    position: static;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    margin: 0 8px 0 2px;
+    opacity: 0.85;
+}
+
+.eux-selectable-card.eux-list-row:hover > .eux-select-check,
+.eux-selectable-card.eux-list-row > .eux-select-check:checked {
+    opacity: 1;
+}
+
+.eux-card-selected {
+    outline: 2px solid var(--eux-active-border);
+    outline-offset: -2px;
+}
+
+/* ==========================================================================
+   Module 4: Hover Preview Zoom (Non-Destructive Floating Popover)
+   ========================================================================== */
+.eux-hover-zoom,
+.eux-hover-preview {
+    position: fixed;
+    z-index: 100020;
+    pointer-events: none;
+    display: none;
+    flex-direction: column;
+    max-width: 340px;
+    padding: 5px;
+    border-radius: 5px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.eux-hover-zoom.eux-visible,
+.eux-hover-preview.eux-visible {
+    display: flex;
+}
+
+.eux-hover-zoom img,
+.eux-hover-preview img {
+    display: block;
+    max-width: 328px;
+    max-height: 360px;
+    min-width: 160px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 3px;
+    background: #111;
+}
+
+.eux-hover-zoom-caption,
+.eux-hover-preview-label {
+    margin-top: 4px;
+    font-size: 0.74rem;
+    color: var(--eux-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 328px;
+}
+
+/* ==========================================================================
+   Module 5: Prompt Studio — Trigger Button, Split/Pop-out Modes & Settings
+   ========================================================================== */
+.eux-prompt-studio-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start !important;
+    min-height: 36px;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    vertical-align: top;
+    margin: 0 0 0 6px;
+}
+
+/* True Split-Screen: SwarmUI (top AND bottom sections) shares the width left of the docked panel.
+   SwarmUI sizes many parts with 'vw' (CSS + layout.js inline styles), which ignores <body> width,
+   so we expose --eux-avail-w and override every 100vw-based rule. JS rewrites inline 100vw too. */
+:root { --eux-avail-w: 100vw; }
+html.eux-split-active { --eux-avail-w: calc(100vw - var(--eux-split-width, 44vw)); }
+html.eux-split-active,
+html.eux-split-active body {
+    width: var(--eux-avail-w) !important;
+    max-width: var(--eux-avail-w) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+}
+html.eux-split-active .t2i-top-bar,
+html.eux-split-active #t2i_top_bar,
+html.eux-split-active .t2i-bottom-bar,
+html.eux-split-active #t2i_bottom_bar,
+html.eux-split-active #bottom_info_bar,
+html.eux-split-active .navbar,
+html.eux-split-active #top_nav_bar,
+html.eux-split-active .top-status-bar-wrapper,
+html.eux-split-active .top-status-bar,
+html.eux-split-active .t2i-mid-split-bar {
+    width: var(--eux-avail-w) !important;
+    max-width: var(--eux-avail-w) !important;
+    box-sizing: border-box !important;
+}
+html.eux-split-active .main-image-area:not([style*="width"]) { width: calc(var(--eux-avail-w) - 28rem) !important; }
+html.eux-split-active .current_image_wrapbox:not([style*="width"]) { width: calc(var(--eux-avail-w) - (28rem - 5px) - 22rem) !important; }
+html.eux-split-active .simpletabbrowserwrapper { width: var(--eux-avail-w) !important; }
+html.eux-split-active .manage-users-right { width: calc(var(--eux-avail-w) - 22rem - 6px) !important; }
+
+.eux-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    width: 44vw;
+    min-width: 360px;
+    z-index: 100000;
+    display: none;
+    flex-direction: column;
+    background: var(--eux-bg);
+    border-left: 1px solid var(--eux-border);
+    color: var(--eux-text);
+}
+
+.eux-drawer.eux-open {
+    display: flex;
+}
+
+.eux-drawer-resize-handle {
+    position: absolute;
+    top: 0;
+    left: -4px;
+    width: 8px;
+    height: 100%;
+    cursor: ew-resize;
+    z-index: 3;
+}
+
+.eux-drawer-resize-handle:hover,
+.eux-drawer.eux-drawer-resizing .eux-drawer-resize-handle {
+    background: var(--eux-active-border);
+    opacity: 0.55;
+}
+
+.eux-drawer-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--eux-border);
+    background: var(--eux-surface);
+}
+
+.eux-drawer-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.84rem;
+    white-space: nowrap;
+}
+
+.eux-ps-source-select {
+    max-width: 210px;
+}
+
+.eux-drawer-actions {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+
+.eux-ps-mode-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.eux-ps-body {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+}
+
+.eux-drawer-frame {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: var(--eux-bg);
+}
+
+/* Inline Settings Overlay inside Prompt Studio */
+.eux-ps-settings-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: var(--eux-bg);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.eux-ps-settings-inner {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.eux-ps-settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--eux-border);
+    font-size: 0.88rem;
+}
+
+.eux-ps-src-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--eux-border);
+    border-radius: 4px;
+    background: var(--eux-surface);
+}
+
+.eux-ps-src-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--eux-border);
+}
+
+.eux-ps-src-row:last-child {
+    border-bottom: none;
+}
+
+.eux-ps-src-meta {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.eux-ps-src-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--eux-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.eux-ps-src-url {
+    font-size: 0.72rem;
+    color: var(--eux-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.eux-ps-src-btns {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.eux-ps-form {
+    padding: 10px;
+    border: 1px solid var(--eux-border);
+    border-radius: 4px;
+    background: var(--eux-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.eux-ps-form-title {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.eux-ps-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.eux-ps-form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 0.74rem;
+    color: var(--eux-muted);
+}
+
+.eux-ps-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.eux-ps-updates-box {
+    padding: 10px;
+    border: 1px solid var(--eux-border);
+    border-radius: 4px;
+    background: var(--eux-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.eux-ps-updates-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.eux-ps-muted {
+    font-size: 0.74rem;
+    color: var(--eux-muted);
+}
+
+/* ==========================================================================
+   Native Modals & Toast Notifications
+   ========================================================================== */
+.eux-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.62);
+    z-index: 100010;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.eux-modal {
+    width: min(560px, 94vw);
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--eux-bg);
+    border: 1px solid var(--eux-border);
+    border-radius: 5px;
+    color: var(--eux-text);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.eux-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--eux-border);
+    background: var(--eux-surface);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.eux-modal-body {
+    padding: 12px;
+    overflow-y: auto;
+    font-size: 0.82rem;
+}
+
+.eux-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 9px 12px;
+    border-top: 1px solid var(--eux-border);
+    background: var(--eux-surface);
+}
+
+.eux-toast-host {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 100030;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.eux-toast {
+    padding: 8px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-surface);
+    color: var(--eux-text);
+    font-size: 0.8rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.eux-toast-error {
+    background: var(--eux-danger-bg);
+    border-color: var(--eux-danger-border);
+    color: #ffdce0;
+}
+
+/* Select All toggle: active (all visible items selected) */
+.eux-trash-toolbar .eux-btn.eux-selall-on {
+    background: var(--emphasis, var(--eux-active-border)) !important;
+    border-color: var(--emphasis, var(--eux-active-border)) !important;
+    color: var(--emphasis-text, #fff) !important;
+}
