@@ -778,6 +778,10 @@
         }
         sel.value = state.selected || '';
         if (sel.value !== (state.selected || '')) sel.value = '';
+        // Keep the Delete button in sync right away (save / select / delete templates
+        // only re-render the template row, not the whole popover).
+        const del = pop.querySelector('.esux-sc-tpl-del');
+        if (del) del.disabled = !sel.value;
     }
 
     function renderList() {
