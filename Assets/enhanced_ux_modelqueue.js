@@ -74,6 +74,10 @@
         stopped: { en: 'Stopped', ru: 'Остановлено' },
         noModels: { en: 'Add at least one model to the queue.', ru: 'Добавьте хотя бы одну модель в очередь.' },
         genFailed: { en: 'Generation failed or was interrupted — queue stopped.', ru: 'Генерация не удалась или была прервана — очередь остановлена.' },
+        missingModel: { en: 'not found', ru: 'не найдена' },
+        skippedMissing: { en: 'Skipped missing model: {name}', ru: 'Пропущена отсутствующая модель: {name}' },
+        allMissing: { en: 'All models in the chain are missing — nothing to generate.', ru: 'Все модели в цепочке отсутствуют — генерировать нечего.' },
+        skippedFailed: { en: 'Skipped model after an error: {name}', ru: 'Пропущена модель из-за ошибки: {name}' },
         modelMissing: { en: 'Model not found: {m}', ru: 'Модель не найдена: {m}' },
         close: { en: 'Close', ru: 'Закрыть' },
         title: { en: 'Model Queue — run one prompt through several models', ru: 'Очередь моделей — прогон одного промпта через несколько моделей' },
@@ -157,6 +161,48 @@
     function cleanName(n) {
         n = String(n || '');
         return n.endsWith('.safetensors') ? n.slice(0, -'.safetensors'.length) : n;
+    }
+
+    function modelKey(n) {
+        let s = String(n || '').replace(/\\/g, '/').replace(/\/+/g, '/').trim().replace(/^\/+/, '');
+        if (s.toLowerCase().endsWith('.safetensors')) s = s.slice(0, -'.safetensors'.length);
+        return s.toLowerCase();
+    }
+    function modelBase(n) {
+        const k = modelKey(n);
+        const i = k.lastIndexOf('/');
+        return i >= 0 ? k.slice(i + 1) : k;
+    }
+    /** True only when the live model list is loaded and this model is definitely absent. */
+    function isModelMissing(name, available) {
+        const list = available || listModels();
+        if (!list.length) return false;
+        const key = modelKey(name);
+        const base = modelBase(name);
+        const queuedHasFolder = key.includes('/');
+        for (const m of list) {
+            const mk = modelKey(m);
+            if (mk === key) return false;
+            const mb = modelBase(m);
+            if (mb !== base) continue;
+            // One side has no folder: treat basename match as the same model.
+            if (!queuedHasFolder || !mk.includes('/')) return false;
+        }
+        return true;
+    }
+    function markSkipped(item, sub) {
+        if (sub) {
+            sub.queued = false;
+            sub.done = true;
+            sub.batchId = null;
+            syncRowFromSubs(item);
+        } else {
+            item.queued = false;
+            item.skipped = true;
+            item.done = true;
+            item.batchId = null;
+            if (Array.isArray(item.subs)) for (const x of item.subs) { x.queued = false; x.done = true; x.batchId = null; }
+        }
     }
 
     function listModels() {
@@ -543,8 +589,20 @@
         }
         state.paused = false;
         if (!state.active) state.active = true;
-        if (firstPending() === -1) { for (const it of state.items) { it.done = false; it.queued = false; it.batchId = null; clearSubs(it); } forgetBatches(); } // fresh run
+        if (firstPending() === -1) { for (const it of state.items) { it.done = false; it.queued = false; it.batchId = null; it.skipped = false; clearSubs(it); } forgetBatches(); } // fresh run
         deactivateSamplerChain();
+        const availableNow = listModels();
+        const pendingNow = state.items.filter(rowNeedsQueue);
+        if (availableNow.length && pendingNow.length && pendingNow.every(it => isModelMissing(it.model, availableNow))) {
+            for (const it of pendingNow) {
+                markSkipped(it, null);
+                toast(plain('skippedMissing', { name: it.model }), true);
+            }
+            state.lastStatus = 'allmissing';
+            toast(plain('allMissing'), true);
+            renderAll();
+            return;
+        }
         if (firstToQueue() === -1) { renderAll(); return; } // everything left is already waiting in the SwarmUI queue
         state.running = true;
         state.stopRequested = false;
@@ -560,6 +618,16 @@
                 const item = state.items[idx];
                 state.currentIdx = idx;
                 renderAll();
+
+                const availableStep = listModels();
+                if (isModelMissing(item.model, availableStep)) {
+                    markSkipped(item, null);
+                    toast(plain('skippedMissing', { name: item.model }), true);
+                    state.notice = plain('skippedMissing', { name: item.model });
+                    state.noticeKind = 'warn';
+                    renderAll();
+                    continue;
+                }
 
                 const subs = isPairGroup(item) ? ensureSubs(item) : null;
                 const sub = subs && subs.length ? subs.find(x => !x.done && !x.queued) : null;
@@ -582,14 +650,35 @@
                 const before = h.batchesEver || 0;
                 awaitingBatch.push(job);
                 try {
-                    h.doGenerate(overrides);
+                    const ret = h.doGenerate(overrides);
+                    if (ret && typeof ret.then === 'function') {
+                        ret.then(null, e => {
+                            console.warn('[EnhancedUX chain] doGenerate rejected', item.model, e);
+                            const k = awaitingBatch.indexOf(job);
+                            if (k !== -1) awaitingBatch.splice(k, 1);
+                            markSkipped(item, sub);
+                            toast(plain('skippedFailed', { name: item.model }), true);
+                            renderAll();
+                        });
+                    }
                 } catch (e) {
                     console.warn('[EnhancedUX chain] doGenerate failed', item.model, e);
                     { const k = awaitingBatch.indexOf(job); if (k !== -1) awaitingBatch.splice(k, 1); }
-                    if (sub) { sub.queued = false; syncRowFromSubs(item); } else item.queued = false;
-                    toast(plain('genFailed'), true);
-                    state.lastStatus = 'error';
-                    break;
+                    markSkipped(item, sub);
+                    toast(plain('skippedFailed', { name: item.model }), true);
+                    state.notice = plain('skippedFailed', { name: item.model });
+                    state.noticeKind = 'warn';
+                    renderAll();
+                    continue;
+                }
+                if (gen.errorFlag) {
+                    const k = awaitingBatch.indexOf(job);
+                    if (k !== -1) awaitingBatch.splice(k, 1);
+                    markSkipped(item, sub);
+                    toast(plain('skippedFailed', { name: item.model }), true);
+                    gen.errorFlag = false;
+                    renderAll();
+                    continue;
                 }
                 // Fallback if getBatchId could not be wrapped: the id was assigned synchronously.
                 if (awaitingBatch.includes(job) && (h.batchesEver || 0) > before) {
@@ -1274,7 +1363,14 @@
         if (!pk) return;
         renderPickerLabels();
         const f = (pick.filter || '').toLowerCase().trim();
-        const models = listModels().filter(m => !f || m.toLowerCase().includes(f));
+        const available = listModels();
+        const models = available.filter(m => !f || m.toLowerCase().includes(f));
+        for (const it of state.items) {
+            if (!it || !it.model || !isModelMissing(it.model, available)) continue;
+            if (models.some(m => modelKey(m) === modelKey(it.model))) continue;
+            if (f && !String(it.model).toLowerCase().includes(f)) continue;
+            models.push(it.model);
+        }
         const counts = {};
         for (const it of state.items) counts[it.model] = (counts[it.model] || 0) + 1;
         const list = pk.querySelector('.esux-mq-pk-list');
@@ -1287,13 +1383,15 @@
         for (const m of models) {
             const idx = pick.order.indexOf(m);
             const row = document.createElement('div');
-            row.className = 'esux-mq-pk-item' + (idx !== -1 ? ' esux-mq-pk-checked' : '') + (m === cur ? ' esux-mq-pk-current' : '');
+            const gonePick = isModelMissing(m, available);
+            row.className = 'esux-mq-pk-item' + (idx !== -1 ? ' esux-mq-pk-checked' : '') + (m === cur ? ' esux-mq-pk-current' : '') + (gonePick ? ' esux-mq-pk-gone' : '');
             row.dataset.model = m;
             row.setAttribute('role', 'option');
             row.setAttribute('aria-selected', idx !== -1 ? 'true' : 'false');
             row.innerHTML =
                 '<input type="checkbox" class="esux-mq-pk-cb" tabindex="-1"' + (idx !== -1 ? ' checked' : '') + '>' +
                 '<span class="esux-mq-pk-name" title="' + esc(m) + '">' + esc(m) + '</span>' +
+                (gonePick ? '<span class="esux-mq-gone-badge">' + esc(plain('missingModel')) + '</span>' : '') +
                 (counts[m] ? '<span class="esux-mq-pk-inq" title="' + esc(plain('inQueue', { n: counts[m] })) + '">×' + counts[m] + '</span>' : '') +
                 '<span class="esux-mq-pk-badge">' + (idx !== -1 ? (idx + 1) : '') + '</span>';
             list.appendChild(row);
@@ -1463,7 +1561,8 @@
             const row = document.createElement('div');
             if (isPairGroup(it) && !it.done) syncRowFromSubs(it);
             const isQueued = !it.done && !!it.queued;
-            row.className = 'esux-mq-row' + (it.done ? ' esux-mq-done' : '') + (isQueued ? ' esux-mq-queued' : '') + (it._missingPair ? ' esux-mq-row-missing' : '') + (it._flash ? ' esux-mq-row-updated' : '');
+            const gone = isModelMissing(it.model);
+            row.className = 'esux-mq-row' + (it.done ? ' esux-mq-done' : '') + (isQueued ? ' esux-mq-queued' : '') + (it._missingPair ? ' esux-mq-row-missing' : '') + (it._flash ? ' esux-mq-row-updated' : '') + (gone ? ' esux-mq-row-gone' : '');
             const mark = it.done ? '✓' : (isQueued ? '⏳' : '○');
             const markTitle = plain(it.done ? 'done' : (isQueued ? 'queued' : 'pending')) + ' · ' + plain('toggleMark');
             const hasSinglePair = !!parseSinglePair(it);
@@ -1471,6 +1570,7 @@
                 '<span class="esux-mq-num">' + (i + 1) + '.</span>' +
                 '<button type="button" class="esux-mq-mark" title="' + esc(markTitle) + '" aria-label="' + esc(plain('toggleMark')) + '">' + mark + '</button>' +
                 '<span class="esux-mq-name" title="' + esc(it.model) + '">' + esc(it.model) + '</span>' +
+                (gone ? '<span class="esux-mq-gone-badge">' + esc(plain('missingModel')) + '</span>' : '') +
                 '<select class="esux-mq-preset" title="' + esc(plain('presetFor')) + '">' + presetOptions(it.preset, it.custom) + '</select>' +
                 (hasSinglePair ? '<button type="button" class="esux-mq-mini esux-mq-edit-pair" title="' + esc(plain('customEditTip')) + '">✎</button>' : '') +
                 '<button type="button" class="esux-mq-mini esux-mq-up" title="' + esc(plain('up')) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
@@ -1661,6 +1761,7 @@
         if (state.paused) s = plain('pausedStatus') + ' · ' + d + '/' + n;
         else if (state.running) s = plain('running') + ' ' + (state.currentIdx + 1) + '/' + n;
         else if (state.lastStatus === 'error') s = plain('genFailed');
+        else if (state.lastStatus === 'allmissing') s = plain('allMissing');
         else if (n && d === n) s = plain('finished', { n: d, m: n });
         else if (q) s = plain('queuedStatus', { n: q }) + ' · ' + d + '/' + n;
         else if (state.lastStatus === 'stopped') s = plain('stopped') + ' · ' + d + '/' + n;
