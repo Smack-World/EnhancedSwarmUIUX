@@ -69,6 +69,8 @@
             pasteReplaceEmpty: 'Буфер обмена пуст — текст не изменён.',
             pasteCursor: 'Вставить в позицию курсора',
             pasteCursorTip: 'Вставить в позицию курсора — вставляет текст из буфера туда, где стоит курсор (или вместо выделенного фрагмента), остальной текст сохраняется (Ctrl+Z отменяет)',
+            clearPrompt: 'Очистить промпт',
+            clearPromptTip: 'Очистить всё поле (Ctrl+Z отменяет)',
             pasteReplaceBlocked: 'Браузер заблокировал доступ к буферу обмена. Разрешите доступ или вставьте вручную: Ctrl+A, затем Ctrl+V.',
             // Module 6: ComfyUI Theme & Performance
             uxSettingsTitle: 'Оформление и ускорение (Enhanced UX)',
@@ -139,6 +141,8 @@
             pasteReplaceEmpty: 'Clipboard is empty — text left unchanged.',
             pasteCursor: 'Paste at cursor',
             pasteCursorTip: 'Paste at cursor — inserts the clipboard text where the caret is (or replaces the selected fragment) and keeps the rest of the text (Ctrl+Z undoes)',
+            clearPrompt: 'Clear prompt',
+            clearPromptTip: 'Clear field (Ctrl+Z to undo)',
             pasteReplaceBlocked: 'The browser blocked clipboard access. Allow it, or paste manually: Ctrl+A, then Ctrl+V.',
             // Module 6: ComfyUI Theme & Performance
             uxSettingsTitle: 'Theme & Performance (Enhanced UX)',

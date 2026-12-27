@@ -819,6 +819,7 @@
     // ------------------------------------------------------------------
     const PASTE_RAIL_ICON = '<svg class="esux-paste-rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10.5h7"/><path d="M13.3 8.3l2.2 2.2-2.2 2.2"/><path d="M15.5 16.5h-7"/><path d="M10.7 14.3l-2.2 2.2 2.2 2.2"/></svg>';
     const PASTE_CURSOR_ICON = '<svg class="esux-paste-rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="12" height="17" rx="2"/><path d="M7.5 4V2.8h5V4"/><path d="M7 9h6"/><path d="M7 12.5h4"/><path d="M19.5 8v11"/><path d="M17.5 8h4"/><path d="M17.5 19h4"/><path d="M12.5 16h4"/><path d="M14.8 14.2l-2.2 1.8 2.2 1.8"/></svg>';
+    const CLEAR_ICON = '<svg class="esux-paste-rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15.5L13.2 6.3a1.8 1.8 0 0 1 2.6 0l3.9 3.9a1.8 1.8 0 0 1 0 2.6L14.5 18H8.2z"/><path d="M9.3 10.2l5.5 5.5"/><path d="M12 18h8"/></svg>';
     const PASTE_RAIL_CHECK = '<svg class="esux-paste-rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     const pasteRails = [];
     const lastSel = new WeakMap();
@@ -847,6 +848,8 @@
         const bot = rail.querySelector('.esux-paste-cursor');
         if (top) { top.title = UX.t('pasteReplaceTip'); top.setAttribute('aria-label', UX.t('pasteReplace')); }
         if (bot) { bot.title = UX.t('pasteCursorTip'); bot.setAttribute('aria-label', UX.t('pasteCursor')); }
+        const clr = rail.querySelector('.esux-paste-clear');
+        if (clr) { clr.title = UX.t('clearPromptTip'); clr.setAttribute('aria-label', UX.t('clearPrompt')); }
     }
 
     function flashPasteRail(btn, cls, icon) {
@@ -945,6 +948,24 @@
         flashPasteRail(btn, 'esux-paste-done', PASTE_CURSOR_ICON);
     }
 
+    function clearPromptBox(el, btn) {
+        if (!el || el.value === '') return; // already empty: do nothing
+        focusQuiet(el);
+        try { el.setSelectionRange(0, el.value.length); } catch { try { el.select(); } catch { /* ignore */ } }
+        let ok = false;
+        try { ok = document.execCommand('delete', false); } catch { ok = false; }
+        if (!ok || el.value !== '') {
+            try { el.setSelectionRange(0, el.value.length); ok = document.execCommand('insertText', false, ''); } catch { ok = false; }
+        }
+        // execCommand keeps Ctrl+Z undo; direct assignment only as a last resort.
+        if (el.value !== '') el.value = '';
+        notifyPromptChanged(el);
+        focusQuiet(el);
+        try { el.setSelectionRange(0, 0); } catch { /* ignore */ }
+        lastSel.set(el, { start: 0, end: 0, dir: 'none', hasCaret: true });
+        flashPasteRail(btn, 'esux-paste-done', CLEAR_ICON);
+    }
+
     function positionPasteRails() {
         for (const { rail, el } of pasteRails) {
             const host = rail.offsetParent || rail.parentElement;
@@ -986,13 +1007,15 @@
             rail.className = 'esux-paste-rail ' + cls;
             rail.innerHTML =
                 '<button type="button" class="esux-paste-half esux-paste-replace"><span class="esux-paste-rail-ico-wrap">' + PASTE_RAIL_ICON + '</span></button>' +
-                '<button type="button" class="esux-paste-half esux-paste-cursor"><span class="esux-paste-rail-ico-wrap">' + PASTE_CURSOR_ICON + '</span></button>';
+                '<button type="button" class="esux-paste-half esux-paste-cursor"><span class="esux-paste-rail-ico-wrap">' + PASTE_CURSOR_ICON + '</span></button>' +
+                '<button type="button" class="esux-paste-half esux-paste-clear"><span class="esux-paste-rail-ico-wrap">' + CLEAR_ICON + '</span></button>';
             pasteRailLabel(rail);
             const top = rail.querySelector('.esux-paste-replace');
             const bot = rail.querySelector('.esux-paste-cursor');
+            const clr = rail.querySelector('.esux-paste-clear');
             // mousedown preventDefault keeps focus + caret inside the textarea.
             let captured = null;
-            for (const b of [top, bot]) {
+            for (const b of [top, bot, clr]) {
                 b.addEventListener('mousedown', e => {
                     e.preventDefault();
                     if (document.activeElement === el) rememberSel(el, true);
@@ -1007,6 +1030,7 @@
                 captured = null;
                 pasteAtCursorInto(el, bot, sel);
             });
+            clr.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); clearPromptBox(el, clr); });
             host.appendChild(rail);
             pasteRails.push({ rail, el });
             if (typeof ResizeObserver === 'function') {
