@@ -40,6 +40,13 @@
         noMatch: { en: 'No models found', ru: 'Модели не найдены' },
         empty: { en: 'Queue is empty. Press “+ Add model”.', ru: 'Список пуст. Нажмите «+ Добавить модель».' },
         keep: { en: 'Keep settings', ru: 'Не менять настройки' },
+        bulkApply: { en: 'Apply all', ru: 'Ко всем' },
+        bulkApplyTip: { en: 'Apply selected pair or template to every model in the list', ru: 'Применить выбранную связку или шаблон ко всем моделям в списке' },
+        bulkAuto: { en: 'Auto', ru: 'Авто' },
+        bulkAutoTip: { en: 'Auto-assign matching Sampler Chain template to each model by its name', ru: 'Автоматически подобрать шаблон связок для каждой модели по её названию' },
+        bulkApplied: { en: 'Applied to all models ({n})', ru: 'Применено ко всем моделям ({n})' },
+        bulkAutoDone: { en: 'Auto-assigned templates to {n} models', ru: 'Автоматически подобраны шаблоны для {n} моделей' },
+        bulkEmpty: { en: 'Add models to the list first', ru: 'Сначала добавьте модели в список' },
         start: { en: 'Start', ru: 'Запустить' },
         cont: { en: 'Continue (from {n}/{m})', ru: 'Продолжить (с {n}/{m})' },
         restart: { en: 'Run again', ru: 'Запустить снова' },
@@ -715,6 +722,11 @@
             '<div class="esux-mq-picker">' +
                 '<button type="button" class="basic-button esux-mq-add"><span class="esux-mq-add-plus">+</span> <span class="esux-mq-add-lbl"></span></button>' +
             '</div>' +
+            '<div class="esux-mq-bulk">' +
+                '<select class="esux-mq-bulk-sel"></select>' +
+                '<button type="button" class="basic-button esux-mq-bulk-apply"></button>' +
+                '<button type="button" class="basic-button esux-mq-bulk-auto"></button>' +
+            '</div>' +
             '<div class="esux-mq-list"></div>' +
             '<div class="esux-mq-actions">' +
                 '<button type="button" class="basic-button esux-mq-start esux-mq-play"></button>' +
@@ -735,6 +747,67 @@
         pop.querySelector('.esux-mq-close').addEventListener('click', closePopover);
         pop.querySelector('.esux-mq-refiner').addEventListener('change', e => {
             try { localStorage.setItem('esux_sampler_refiner_sync', e.target.checked ? '1' : '0'); } catch {}
+        });
+        function autoMatchTemplate(modelName, tpls) {
+            if (!tpls || !tpls.length) return '';
+            const low = String(modelName || '').toLowerCase();
+            const byId = id => tpls.find(t => t && t.id === id);
+            for (const t of tpls) {
+                if (t && !t.builtin && t.name) {
+                    const tokens = String(t.name).toLowerCase().split(/[^a-z0-9а-яё]+/).filter(w => w.length >= 3);
+                    if (tokens.some(w => low.includes(w))) return SC_PREFIX + t.id;
+                }
+            }
+            const rules = [
+                [/\b(turbo|lightning|lcm|hyper|schnell|4step|8step|dmd2)\b/, 'turbo_fast'],
+                [/(krea|flow)/, 'krea2_flow_top'],
+                [/(flux|qwen|z[-_]?image|sd3|hidream|chroma|lumina)/, 'flux_qwen_zimage'],
+                [/(anime|anim|illustrious|pony|noob|waifu|toon|cartoon|hentai|manga)/, 'anime_illustration'],
+                [/(fantasy|paint|surreal|stylized|artistic|art)/, 'unusual_art'],
+                [/(real|photo|portrait|juggernaut|epic|cyberreal|sdxl|xl)/, 'realism_classic']
+            ];
+            for (const [re, id] of rules) {
+                if (re.test(low) && byId(id)) return SC_PREFIX + id;
+            }
+            const fallback = byId('realism_classic') || tpls[0];
+            return fallback ? (SC_PREFIX + fallback.id) : '';
+        }
+        pop.querySelector('.esux-mq-bulk-sel').addEventListener('change', e => {
+            state.bulkVal = e.target.value;
+        });
+        pop.querySelector('.esux-mq-bulk-apply').addEventListener('click', () => {
+            if (!state.items.length) { toast(plain('bulkEmpty'), true); return; }
+            const sel = pop.querySelector('.esux-mq-bulk-sel');
+            const val = sel ? sel.value : '';
+            state.bulkVal = val;
+            for (const it of state.items) {
+                it.preset = val;
+                it.done = false;
+                it.queued = false;
+                it.batchId = null;
+            }
+            saveQueue();
+            renderAll();
+            toast(plain('bulkApplied', { n: state.items.length }), false);
+        });
+        pop.querySelector('.esux-mq-bulk-auto').addEventListener('click', () => {
+            if (!state.items.length) { toast(plain('bulkEmpty'), true); return; }
+            const sc = window.SwarmEnhancedUXSamplerChain;
+            const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
+            let count = 0;
+            for (const it of state.items) {
+                const matched = autoMatchTemplate(it.name, tpls);
+                if (matched) {
+                    it.preset = matched;
+                    it.done = false;
+                    it.queued = false;
+                    it.batchId = null;
+                    count++;
+                }
+            }
+            saveQueue();
+            renderAll();
+            toast(plain('bulkAutoDone', { n: count }), false);
         });
         pop.querySelector('.esux-mq-active').addEventListener('change', e => {
             state.active = e.target.checked;
@@ -1211,6 +1284,16 @@
         if (mrf) mrf.checked = wantsRefinerSync();
         const mrfl = pop.querySelector('.esux-mq-refiner-lbl');
         if (mrfl) mrfl.textContent = lang() === 'ru' ? 'Тот же в Refiner' : 'Same in Refiner';
+        const bulkSel = pop.querySelector('.esux-mq-bulk-sel');
+        if (bulkSel) {
+            const curBulk = state.bulkVal || '';
+            bulkSel.innerHTML = presetOptions(curBulk).replace(/<option value="__custom__">.*?<\/option>/, '');
+            bulkSel.value = curBulk;
+        }
+        const bulkApply = pop.querySelector('.esux-mq-bulk-apply');
+        if (bulkApply) { bulkApply.textContent = plain('bulkApply'); bulkApply.title = plain('bulkApplyTip'); }
+        const bulkAuto = pop.querySelector('.esux-mq-bulk-auto');
+        if (bulkAuto) { bulkAuto.textContent = plain('bulkAuto'); bulkAuto.title = plain('bulkAutoTip'); }
         pop.querySelector('.esux-mq-active-row').title = plain('activeHint');
         pop.querySelector('.esux-mq-hint').textContent = (state.active && state.paused) ? plain('pausedHint') : (state.active ? plain('activeHint') : plain('offHint'));
         pop.querySelector('.esux-mq-add-lbl').textContent = plain('add');
