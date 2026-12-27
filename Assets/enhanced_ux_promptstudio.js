@@ -18,6 +18,13 @@
 
     const BUILTIN_SOURCES = [
         {
+            id: 'builtin_pose_gallery',
+            name: 'AI Pose Gallery',
+            type: 'url',
+            url: 'https://ai-pose-gallery.anhao.app/',
+            builtin: true
+        },
+        {
             id: 'builtin_v4',
             name: 'Brandon Library v4.4',
             type: 'url',
@@ -37,8 +44,8 @@
     const RELEASES_API_URL = 'https://api.github.com/repos/Smack-World/Brandon-Library/releases/latest';
 
     const LS_CUSTOM_SOURCES = 'eux_ps_custom_sources_v21';
-    const LS_DEFAULT_SOURCE = 'eux_ps_default_source_v21';
-    const LS_ACTIVE_SOURCE = 'eux_ps_active_source_v21';
+    const LS_DEFAULT_SOURCE = 'eux_ps_default_source_v22';
+    const LS_ACTIVE_SOURCE = 'eux_ps_active_source_v22';
     const LS_MODE = 'eux_ps_mode_v21'; // 'split' only (legacy 'float' migrates to 'split')
     const LS_SPLIT_WIDTH = 'eux_ps_split_width_px_v21';
 
@@ -115,8 +122,8 @@
     }
 
     function getDefaultSourceId() {
-        const id = localStorage.getItem(LS_DEFAULT_SOURCE) || 'builtin_v4';
-        return getAllSources().some(s => s.id === id) ? id : 'builtin_v4';
+        const id = localStorage.getItem(LS_DEFAULT_SOURCE) || 'builtin_pose_gallery';
+        return getAllSources().some(s => s.id === id) ? id : 'builtin_pose_gallery';
     }
 
     function setDefaultSourceId(id) {
@@ -171,25 +178,66 @@
         document.querySelectorAll('[style*="100vw"]').forEach(rewriteVw);
         if (vwObserver) return;
         vwObserver = new MutationObserver(muts => {
+            if (!isOpen) return;
             for (const m of muts) {
-                if (m.type === 'attributes') rewriteVw(m.target);
-                else m.addedNodes.forEach(n => {
-                    if (n.nodeType !== 1) return;
-                    rewriteVw(n);
-                    n.querySelectorAll && n.querySelectorAll('[style*="100vw"]').forEach(rewriteVw);
-                });
+                if (m.type === 'attributes') {
+                    if (panelEl && panelEl.contains(m.target)) continue;
+                    rewriteVw(m.target);
+                } else {
+                    m.addedNodes.forEach(n => {
+                        if (n.nodeType !== 1) return;
+                        if (panelEl && (n === panelEl || panelEl.contains(n))) return;
+                        rewriteVw(n);
+                        n.querySelectorAll && n.querySelectorAll('[style*="100vw"]').forEach(rewriteVw);
+                    });
+                }
             }
         });
         vwObserver.observe(document.body, { attributes: true, attributeFilter: ['style'], subtree: true, childList: true });
     }
 
+    function syncCenterPromptWidth() {
+        try {
+            if (!document.documentElement.classList.contains('eux-split-active')) {
+                document.documentElement.style.removeProperty('--eux-center-w');
+                return;
+            }
+            const center = document.querySelector('.current_image_wrapbox') || document.querySelector('.main-image-area');
+            if (center) {
+                const w = Math.max(280, Math.floor(center.getBoundingClientRect().width) - 8);
+                document.documentElement.style.setProperty('--eux-center-w', w + 'px');
+            }
+        } catch {}
+    }
+    try {
+        window.addEventListener('resize', () => requestAnimationFrame(syncCenterPromptWidth));
+        const _roTarget = document.querySelector('.current_image_wrapbox');
+        if (_roTarget && typeof ResizeObserver === 'function') {
+            new ResizeObserver(() => syncCenterPromptWidth()).observe(_roTarget);
+        }
+    } catch {}
+
     function clearSplitLayout() {
         document.documentElement.classList.remove('eux-split-active');
         document.documentElement.style.removeProperty('--eux-split-width');
+        document.documentElement.style.removeProperty('--eux-center-w');
+        if (vwObserver) {
+            vwObserver.disconnect();
+            vwObserver = null;
+        }
     }
 
+    let applyingLayout = false;
     function applyLayout() {
-        if (!panelEl) return;
+        if (!panelEl || applyingLayout) return;
+        applyingLayout = true;
+        try {
+            applyLayoutInner();
+        } finally {
+            applyingLayout = false;
+        }
+    }
+    function applyLayoutInner() {
 
         if (!isOpen) {
             panelEl.classList.remove('eux-open', 'eux-ps-split');
@@ -209,6 +257,8 @@
         panelEl.style.width = w + 'px';
         document.documentElement.style.setProperty('--eux-split-width', w + 'px');
         document.documentElement.classList.add('eux-split-active');
+        requestAnimationFrame(syncCenterPromptWidth);
+        setTimeout(syncCenterPromptWidth, 120);
         patchViewportWidths();
         window.dispatchEvent(new Event('resize'));
     }
@@ -353,6 +403,22 @@
                     <button type="button" class="basic-button eux-btn eux-btn-sm" id="eux-ps-settings-close">${UX.icon('close', 13)} ${UX.escapeHtml(UX.t('close'))}</button>
                 </div>
 
+                <div class="eux-ps-ux-box">
+                    <div class="eux-ps-form-title">${UX.escapeHtml(UX.t('uxSettingsTitle'))}</div>
+                    <label class="eux-ps-toggle-row">
+                        <input type="checkbox" id="eux-cfg-comfy-theme"${UX.config.comfyTheme !== false ? ' checked' : ''}>
+                        <span><strong>${UX.escapeHtml(UX.t('comfyThemeLabel'))}</strong><small>${UX.escapeHtml(UX.t('comfyThemeHint'))}</small></span>
+                    </label>
+                    <label class="eux-ps-toggle-row">
+                        <input type="checkbox" id="eux-cfg-perf-mode"${UX.config.perfMode !== false ? ' checked' : ''}>
+                        <span><strong>${UX.escapeHtml(UX.t('perfModeLabel'))}</strong><small>${UX.escapeHtml(UX.t('perfModeHint'))}</small></span>
+                    </label>
+                    <label class="eux-ps-toggle-row">
+                        <input type="checkbox" id="eux-cfg-fast-delete"${UX.config.fastDelete !== false ? ' checked' : ''}>
+                        <span><strong>${UX.escapeHtml(UX.t('fastDeleteLabel'))}</strong><small>${UX.escapeHtml(UX.t('fastDeleteHint'))}</small></span>
+                    </label>
+                </div>
+
                 <div class="eux-ps-src-list">${rowsHtml}</div>
 
                 <div class="eux-ps-form">
@@ -402,6 +468,19 @@
             editingSourceId = null;
             settingsEl.style.display = 'none';
             updateModeButtons();
+        });
+
+        settingsEl.querySelector('#eux-cfg-comfy-theme')?.addEventListener('change', e => {
+            UX.config.comfyTheme = !!e.target.checked;
+            UX.saveConfig();
+        });
+        settingsEl.querySelector('#eux-cfg-perf-mode')?.addEventListener('change', e => {
+            UX.config.perfMode = !!e.target.checked;
+            UX.saveConfig();
+        });
+        settingsEl.querySelector('#eux-cfg-fast-delete')?.addEventListener('change', e => {
+            UX.config.fastDelete = !!e.target.checked;
+            UX.saveConfig();
         });
 
         settingsEl.querySelector('#eux-ps-f-file').addEventListener('change', async e => {
@@ -535,6 +614,7 @@
             splitWidthPx = nextW;
             panelEl.style.width = nextW + 'px';
             document.documentElement.style.setProperty('--eux-split-width', nextW + 'px');
+                requestAnimationFrame(syncCenterPromptWidth);
         });
 
         window.addEventListener('mouseup', () => {
@@ -559,10 +639,11 @@
         panelEl.innerHTML = `
             <div class="eux-drawer-resize-handle" id="eux-ps-resize-handle" title="Drag to resize"></div>
             <div class="eux-drawer-header" id="eux-ps-header">
-                <strong class="eux-drawer-title">${UX.icon('sparkle', 14)} Prompt Studio</strong>
+                <strong class="eux-drawer-title">${UX.icon('comfyNode', 14)} Prompt Studio</strong>
                 <select id="eux-ps-source-select" class="eux-select eux-ps-source-select"></select>
                 <div class="eux-drawer-actions">
                     <div class="eux-ps-mode-group" role="group" aria-label="Window Mode">
+                        <button type="button" class="basic-button eux-btn eux-btn-sm eux-ps-open-tab-btn" id="eux-ps-open-tab" title="${UX.escapeHtml(UX.t('openInNewTab'))}">↗ ${UX.escapeHtml(UX.t('openInNewTab'))}</button>
                         <button type="button" class="basic-button eux-btn eux-btn-sm" id="eux-ps-mode-popout" title="${UX.escapeHtml(UX.t('popoutWindow'))}">${UX.icon('external', 13)}</button>
                     </div>
                     <button type="button" class="basic-button eux-btn eux-btn-sm" id="eux-ps-refresh" title="${UX.escapeHtml(UX.t('refreshFrame'))}">${UX.icon('refresh', 13)}</button>
@@ -591,6 +672,15 @@
         });
 
         panelEl.querySelector('#eux-ps-mode-popout').addEventListener('click', openPopoutWindow);
+        panelEl.querySelector('#eux-ps-open-tab').addEventListener('click', async () => {
+            const src = getSourceById(currentSourceId);
+            if (!src) return;
+            if (src.type === 'offline') {
+                openPopoutWindow();
+            } else if (src.url) {
+                window.open(src.url, '_blank', 'noopener,noreferrer');
+            }
+        });
         panelEl.querySelector('#eux-ps-refresh').addEventListener('click', () => loadFrameSource(true));
         panelEl.querySelector('#eux-ps-paste').addEventListener('click', pasteClipboardToPrompt);
 
@@ -664,8 +754,8 @@
     function mountPromptButton() {
         let btn = document.getElementById('eux-prompt-studio-trigger');
         if (btn && btn.isConnected) {
-            btn.style.display = UX.config.showPromptStudio ? '' : 'none';
-            syncPromptButtonHeight(btn);
+            const want = UX.config.showPromptStudio ? '' : 'none';
+            if (btn.style.display !== want) btn.style.display = want;
             return;
         }
 
@@ -676,7 +766,7 @@
         btn.type = 'button';
         btn.id = 'eux-prompt-studio-trigger';
         btn.className = 'basic-button eux-btn eux-btn-sm eux-prompt-studio-btn';
-        btn.innerHTML = UX.icon('sparkle', 13) + ' ' + UX.bi('promptStudio');
+        btn.innerHTML = UX.icon('comfyNode', 14) + ' ' + UX.bi('promptStudio');
         btn.style.display = UX.config.showPromptStudio ? '' : 'none';
 
         mount.appendChild(btn);
@@ -710,10 +800,11 @@
 
     UX.onReady(() => {
         mountPromptButton();
-        setInterval(mountPromptButton, 1500);
+        setInterval(mountPromptButton, 5000);
+        window.addEventListener('resize', () => { const b = document.getElementById('eux-prompt-studio-trigger'); if (b) syncPromptButtonHeight(b); }, { passive: true });
         UX.onConfigChange(() => {
             const btn = document.getElementById('eux-prompt-studio-trigger');
-            if (btn) btn.innerHTML = UX.icon('sparkle', 13) + ' ' + UX.bi('promptStudio');
+            if (btn) btn.innerHTML = UX.icon('comfyNode', 14) + ' ' + UX.bi('promptStudio');
             mountPromptButton();
         });
     });

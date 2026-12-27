@@ -1,6 +1,7 @@
 /**
  * Enhanced SwarmUI UX — Bilingual EN + subtle RU labels.
  * Non-destructive: only appends <span class="eux-bi-ru"> children; native text nodes are never changed.
+ * Performance-hardened: filters MutationRecords and debounces updates so DOM churn never stalls scrolling.
  */
 (function () {
     'use strict';
@@ -29,34 +30,77 @@
         for (const n of el.childNodes) if (n.nodeType === 3) s += n.nodeValue;
         return s.replace(/\s+/g, ' ').trim();
     }
-    function apply() {
+
+    function applyToElement(el) {
+        if (el.closest('.eux-modal, .eux-popover')) return;
+        const tr = MAP[primaryText(el)];
+        const existing = el.querySelectorAll(':scope > .eux-bi-ru');
+        existing.forEach((x, i) => { if (i > 0) x.remove(); });
+        const cur = existing[0];
+        if (!tr) { if (cur) cur.remove(); return; }
+        if (cur) { if (cur.dataset.euxRu !== tr) { cur.dataset.euxRu = tr; cur.textContent = tr; } return; }
+        const sp = document.createElement('span');
+        sp.className = 'eux-bi-ru';
+        sp.dataset.euxRu = tr;
+        sp.textContent = tr;
+        el.appendChild(sp);
+    }
+
+    function apply(root) {
         const ru = UX.config.lang === 'ru';
         document.documentElement.classList.toggle('eux-lang-ru', ru);
         document.documentElement.classList.toggle('eux-lang-en', !ru);
-        if (!ru) return; // CSS hides existing subtitles in EN mode
-        document.querySelectorAll(SELECTOR).forEach(el => {
-            if (el.closest('.eux-modal, .eux-popover')) return;
-            const tr = MAP[primaryText(el)];
-            const existing = el.querySelectorAll(':scope > .eux-bi-ru');
-            existing.forEach((x, i) => { if (i > 0) x.remove(); });
-            const cur = existing[0];
-            if (!tr) { if (cur) cur.remove(); return; }
-            if (cur) { if (cur.dataset.euxRu !== tr) { cur.dataset.euxRu = tr; cur.textContent = tr; } return; }
-            const sp = document.createElement('span');
-            sp.className = 'eux-bi-ru';
-            sp.dataset.euxRu = tr;
-            sp.textContent = tr;
-            el.appendChild(sp);
-        });
+        if (!ru) return;
+        const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+        if (scope !== document && typeof scope.matches === 'function' && scope.matches(SELECTOR)) {
+            applyToElement(scope);
+        }
+        scope.querySelectorAll(SELECTOR).forEach(applyToElement);
     }
-    let pending = false;
-    const obs = new MutationObserver(() => schedule());
-    const observe = () => obs.observe(document.body, { childList: true, subtree: true });
-    function schedule() {
-        if (pending) return; pending = true;
-        requestAnimationFrame(() => { pending = false; obs.disconnect(); apply(); observe(); });
+
+    let timer = null;
+    const pendingRoots = new Set();
+
+    function flush() {
+        timer = null;
+        obs.disconnect();
+        try {
+            if (pendingRoots.has(document)) {
+                apply(document);
+            } else {
+                for (const r of pendingRoots) {
+                    if (r.isConnected) apply(r);
+                }
+            }
+        } finally {
+            pendingRoots.clear();
+            observe();
+        }
     }
-    UX.onReady(() => { apply(); observe(); });
-    UX.onConfigChange(schedule);
-    UX.applyBilingual = apply;
+
+    function schedule(root) {
+        pendingRoots.add(root || document);
+        clearTimeout(timer);
+        timer = setTimeout(flush, 250);
+    }
+
+    const obs = new MutationObserver(muts => {
+        if (UX.config.lang !== 'ru') return;
+        for (const m of muts) {
+            if (!m.addedNodes || m.addedNodes.length === 0) continue;
+            for (const n of m.addedNodes) {
+                if (n.nodeType !== 1) continue;
+                if (n.classList && n.classList.contains('eux-bi-ru')) continue;
+                if ((n.matches && n.matches(SELECTOR)) || (n.querySelector && n.querySelector(SELECTOR))) {
+                    schedule(n);
+                }
+            }
+        }
+    });
+
+    const observe = () => { const target = document.getElementById('main_inputs_area') || document.getElementById('input_sidebar') || document.body; obs.observe(target, { childList: true, subtree: true }); };
+
+    UX.onReady(() => { apply(document); observe(); });
+    UX.onConfigChange(() => schedule(document));
+    UX.applyBilingual = () => apply(document);
 })();

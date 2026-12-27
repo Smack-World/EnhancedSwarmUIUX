@@ -9,7 +9,10 @@
 
     const DEFAULT_CONFIG = {
         lang: 'ru',
-        showPromptStudio: true
+        showPromptStudio: true,
+        comfyTheme: true,
+        perfMode: true,
+        fastDelete: true
     };
 
     const DICT = {
@@ -36,10 +39,12 @@
             deleteConfirmBody: 'Удалить {n} выбранных элемент(ов) стандартным механизмом SwarmUI?',
             deletedToast: 'Удалено: {n}',
             deletePartialToast: 'Удалено: {ok}, ошибок: {fail}',
+            deleteRestoredToast: 'Не удалось удалить изображение — карточка восстановлена ({err})',
             // Module 5: Prompt Studio
             promptStudio: 'Prompt Studio',
             pasteToPrompt: 'Вставить в Prompt',
             popoutWindow: 'Отдельное окно',
+            openInNewTab: 'Открыть в новой вкладке',
             refreshFrame: 'Обновить',
             settings: 'Настройки',
             addSource: 'Добавить источник',
@@ -59,6 +64,14 @@
             sourceSaved: 'Источник сохранён.',
             clipboardPasted: 'Текст из буфера вставлен в Prompt.',
             clipboardFail: 'Нет доступа к буферу обмена. Вставьте вручную (Ctrl+V).',
+            // Module 6: ComfyUI Theme & Performance
+            uxSettingsTitle: 'Оформление и ускорение (Enhanced UX)',
+            comfyThemeLabel: 'Единая тёмная тема ComfyUI',
+            comfyThemeHint: 'Тёмный графит, аккуратные рамки и окна в стиле ComfyUI',
+            perfModeLabel: 'Плавный скролл и изоляция рендера',
+            perfModeHint: 'Снижает лаги левой панели настроек и галереи (content-visibility)',
+            fastDeleteLabel: 'Мгновенное визуальное удаление фото',
+            fastDeleteHint: 'Скрывает миниатюру сразу, восстанавливая при ошибке сервера',
             // Common
             cancel: 'Отмена',
             confirm: 'Подтвердить',
@@ -74,12 +87,12 @@
             comfyTemplate: 'ComfyUI Standard',
             swarmTemplate: 'SwarmUI Classic',
             autoScan: 'Auto-Scan Folders',
-            pathsNote: 'The first folder in each field is used by SwarmUI for auto-downloads. Click native "Save" below after applying.',
+            pathsNote: 'SwarmUI uses the first folder in each list for model auto-downloads. Click "Save" below after applying.',
             scanSuccess: 'Folders detected ({count} found). Review fields and click Save.',
             scanCreatedSuccess: 'Folder created and scanned ({count} subfolders found). Click Save.',
-            scanFail: 'Folder scan failed: {err}',
-            scanMissingTitle: 'Directory does not exist: {path}',
-            createAndScan: 'Create Folder & Scan',
+            scanFail: 'Could not scan folder: {err}',
+            scanMissingTitle: 'Folder not found: {path}',
+            createAndScan: 'Create folder & scan',
             // Module 2: Groups
             groupActive: 'Group Active',
             ungroupActive: 'Ungroup',
@@ -87,21 +100,23 @@
             selectAllFolder: 'Select All',
             deleteSelected: 'Delete ({n})',
             deleteConfirmTitle: 'Delete selected items?',
-            deleteConfirmBody: 'Delete {n} selected item(s) using SwarmUI native delete?',
+            deleteConfirmBody: 'Delete {n} selected item(s) using native SwarmUI deletion?',
             deletedToast: 'Deleted: {n}',
             deletePartialToast: 'Deleted: {ok}, failed: {fail}',
+            deleteRestoredToast: 'Could not delete image — thumbnail restored ({err})',
             // Module 5: Prompt Studio
             promptStudio: 'Prompt Studio',
-            pasteToPrompt: 'Paste → Prompt',
-            popoutWindow: 'Pop-out',
+            pasteToPrompt: 'Paste to Prompt',
+            popoutWindow: 'Pop-out Window',
+            openInNewTab: 'Open in new tab',
             refreshFrame: 'Refresh',
             settings: 'Settings',
             addSource: 'Add Source',
             editSource: 'Edit Source',
             sourceName: 'Name',
-            sourceUrl: 'Website URL',
+            sourceUrl: 'URL',
             uploadLocalHtml: 'Or upload local .html',
-            setDefault: 'Set Default',
+            setDefault: 'Set default',
             defaultBadge: 'Default',
             checkUpdates: 'Check for updates',
             authorReleases: 'Author Releases Page',
@@ -109,10 +124,18 @@
             latestVersion: 'Latest release: {tag} ({date})',
             updateCheckFail: 'Update check failed: {err}',
             customSources: 'Prompt Studio Sources',
-            offlineSaved: 'Local HTML saved.',
+            offlineSaved: 'Offline HTML saved.',
             sourceSaved: 'Source saved.',
-            clipboardPasted: 'Clipboard pasted into Prompt.',
-            clipboardFail: 'Clipboard access blocked. Paste manually with Ctrl+V.',
+            clipboardPasted: 'Clipboard pasted to Prompt.',
+            clipboardFail: 'Clipboard access blocked. Paste manually (Ctrl+V).',
+            // Module 6: ComfyUI Theme & Performance
+            uxSettingsTitle: 'Theme & Performance (Enhanced UX)',
+            comfyThemeLabel: 'ComfyUI Unified Dark Theme',
+            comfyThemeHint: 'Dark graphite surfaces, crisp hairline borders & ComfyUI-style windows',
+            perfModeLabel: 'Smooth Scroll & Render Containment',
+            perfModeHint: 'Eliminates left sidebar & gallery scroll jank via content-visibility',
+            fastDeleteLabel: 'Instant Visual Image Delete',
+            fastDeleteHint: 'Fades out thumbnails immediately; restores if backend delete fails',
             // Common
             cancel: 'Cancel',
             confirm: 'Confirm',
@@ -136,7 +159,18 @@
     const config = loadConfig();
     const listeners = new Set();
 
+    function applyRootFlags() {
+        const root = document.documentElement;
+        if (!root) return;
+        root.classList.toggle('esux-comfy-theme', config.comfyTheme !== false);
+        root.classList.toggle('esux-perf-mode', config.perfMode !== false);
+        root.classList.toggle('esux-fast-delete', config.fastDelete !== false);
+    }
+
+    applyRootFlags();
+
     function saveConfig() {
+        applyRootFlags();
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
         } catch { /* ignore */ }
@@ -167,6 +201,7 @@
 
     const ICONS = {
         sparkle: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+        comfyNode: '<circle cx="5.5" cy="6.5" r="2.2"/><circle cx="18.5" cy="6.5" r="2.2"/><circle cx="12" cy="17.5" r="2.2"/><path d="M7.7 6.5h8.6"/><path d="M6.8 8.3L10.8 15.6"/><path d="M17.2 8.3L13.2 15.6"/>',
         close: '<path d="M6 6l12 12M18 6L6 18"/>',
         layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
         folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -248,14 +283,13 @@
         modal.className = 'eux-modal';
         if (width) modal.style.width = width;
 
-        modal.innerHTML = `
-            <div class="eux-modal-header">
-                <span>${escapeHtml(title)}</span>
-                <button type="button" class="basic-button eux-btn eux-btn-sm eux-modal-close">${icon('close', 13)}</button>
-            </div>
-            <div class="eux-modal-body">${bodyHtml}</div>
-            <div class="eux-modal-footer"></div>
-        `;
+        modal.innerHTML =
+            '<div class="eux-modal-header">' +
+                '<span>' + escapeHtml(title) + '</span>' +
+                '<button type="button" class="basic-button eux-btn eux-btn-sm eux-modal-close">' + icon('close', 13) + '</button>' +
+            '</div>' +
+            '<div class="eux-modal-body">' + bodyHtml + '</div>' +
+            '<div class="eux-modal-footer"></div>';
         backdrop.appendChild(modal);
         document.body.appendChild(backdrop);
 
@@ -283,7 +317,7 @@
         return new Promise(resolve => {
             showModal({
                 title,
-                bodyHtml: `<p style="margin:0;line-height:1.45;">${escapeHtml(message)}</p>`,
+                bodyHtml: '<p style="margin:0;line-height:1.45;">' + escapeHtml(message) + '</p>',
                 width: 'min(440px, 94vw)',
                 footerButtons: [
                     { label: t('cancel'), onClick: ({ close }) => { close(); resolve(false); } },
@@ -311,9 +345,10 @@
     }
 
     window.SwarmEnhancedUX = {
-        version: '2.1.0',
+        version: '2.2.0-preview',
         config,
         DEFAULT_CONFIG,
+        applyRootFlags,
         saveConfig,
         onConfigChange(fn) { listeners.add(fn); },
         t,
@@ -327,4 +362,62 @@
         fireNativeInputChange,
         onReady
     };
+
+    // ------------------------------------------------------------------
+    // v2.5.1-preview: bulletproof fallback script loader.
+    // If SwarmUI serves updated Assets/*.js but has not recompiled the extension .cs,
+    // newly registered scripts (sampler presets, model queue, history scope) are missing
+    // from the page. Load any missing module from the same base URL that served this core file.
+    // Each module sets its own top-level guard, so nothing ever initializes twice.
+    // ------------------------------------------------------------------
+    const CORE_SCRIPT_SRC = (() => {
+        try {
+            if (document.currentScript && document.currentScript.src) return document.currentScript.src;
+            const all = Array.from(document.querySelectorAll('script[src]'));
+            const hit = all.reverse().find(s => /enhanced_ux_core\.js/i.test(s.src));
+            return hit ? hit.src : '';
+        } catch { return ''; }
+    })();
+
+    function esuxAssetBaseUrl() {
+        if (!CORE_SCRIPT_SRC) return '';
+        return CORE_SCRIPT_SRC.replace(/enhanced_ux_core\.js.*$/i, '');
+    }
+
+    function esuxScriptTagPresent(file) {
+        try {
+            return Array.from(document.querySelectorAll('script[src]')).some(s => s.src.toLowerCase().includes(file.toLowerCase()));
+        } catch { return false; }
+    }
+
+    function esuxLoadMissingModules() {
+        const base = esuxAssetBaseUrl();
+        if (!base) return;
+        const modules = [
+            { file: 'enhanced_ux_historyscope.js', loaded: () => !!window.__esuxHistoryScopeLoaded || !!window.SwarmEnhancedUXHistoryScope },
+            { file: 'enhanced_ux_modelqueue.js', loaded: () => !!window.__esuxModelQueueLoaded }
+        ];
+        for (const m of modules) {
+            if (m.loaded()) continue;
+            if (esuxScriptTagPresent(m.file)) continue; // registered normally; it will set its guard itself
+            if (document.querySelector('script[data-esux-fallback="' + m.file + '"]')) continue;
+            const sc = document.createElement('script');
+            sc.src = base + m.file;
+            sc.async = false;
+            sc.dataset.esuxFallback = m.file;
+            sc.onerror = () => console.warn('[EnhancedSwarmUIUX] fallback load failed:', sc.src);
+            (document.head || document.documentElement).appendChild(sc);
+            console.info('[EnhancedSwarmUIUX] fallback-loaded', m.file);
+        }
+    }
+
+    function esuxScheduleFallbackLoader() {
+        const run = () => {
+            setTimeout(esuxLoadMissingModules, 150);
+            setTimeout(esuxLoadMissingModules, 1500); // second pass in case of slow startup
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+        else run();
+    }
+    esuxScheduleFallbackLoader();
 })();

@@ -191,6 +191,14 @@
             ? window.currentImageHelper.getCurrentImage()
             : null;
 
+        const optimisticTokens = new Map();
+        if (kind === 'image' && UX.config.fastDelete !== false && typeof UX.optimisticHideImage === 'function') {
+            for (const key of items) {
+                const tok = UX.optimisticHideImage(key);
+                if (tok && !tok.duplicate) optimisticTokens.set(key, tok);
+            }
+        }
+
         for (const key of items) {
             try {
                 const res = kind === 'image'
@@ -320,9 +328,9 @@
             t = setTimeout(() => {
                 syncCheckboxes(kind);
                 renderToolbar(kind);
-            }, 140);
+            }, 200);
         });
-        obs.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        obs.observe(container, { childList: true, subtree: true });
     }
 
     function boot() {
@@ -341,7 +349,7 @@
             const ih = document.getElementById('imagehistorybrowser-header');
             if (ih && !ih.querySelector('.eux-trash-toolbar')) renderToolbar('image', true);
         };
-        setInterval(ensureMounted, 1500);
+        setInterval(ensureMounted, 4000);
 
         UX.onConfigChange(() => {
             renderToolbar('preset', true);

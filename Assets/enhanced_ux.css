@@ -675,3 +675,1599 @@ html.eux-split-active .manage-users-right { width: calc(var(--eux-avail-w) - 22r
     border-color: var(--emphasis, var(--eux-active-border)) !important;
     color: var(--emphasis-text, #fff) !important;
 }
+
+
+/* ==========================================================================
+   Module 6A: Enhanced UX Settings Toggles & Subtle Header Controls
+   ========================================================================== */
+.eux-ps-ux-box {
+    padding: 10px 12px;
+    border: 1px solid var(--eux-border);
+    border-radius: 8px;
+    background: var(--eux-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.eux-ps-toggle-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    color: var(--eux-text);
+}
+
+.eux-ps-toggle-row input[type="checkbox"] {
+    margin-top: 2px;
+    accent-color: #3b82f6;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.eux-ps-toggle-row span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.eux-ps-toggle-row small {
+    font-size: 0.72rem;
+    color: var(--eux-muted);
+}
+
+.eux-ps-open-tab-btn {
+    opacity: 0.88;
+}
+
+.eux-ps-open-tab-btn:hover {
+    opacity: 1;
+}
+
+/* Updated ComfyUI-inspired Prompt Studio button design (exact same v1 dimensions/footprint) */
+.eux-prompt-studio-btn {
+    background: #1c1f26;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #eceef2;
+    transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.eux-prompt-studio-btn:hover {
+    background: #242832;
+    border-color: #60a5fa;
+    color: #ffffff;
+}
+
+.eux-prompt-studio-btn .eux-ico {
+    color: #60a5fa;
+}
+
+/* ==========================================================================
+   Module 6B: Unified ComfyUI Dark Minimalist Theme (html.esux-comfy-theme)
+   Strictly scoped under html.esux-comfy-theme for 1-click ON/OFF toggling.
+   Zero backdrop-filter blurs; preserves exact prompt box & button geometry.
+   ========================================================================== */
+html.esux-comfy-theme {
+    --esux-bg-0: #0d0e11;
+    --esux-bg-1: #14161a;
+    --esux-bg-2: #1c1f26;
+    --esux-bg-3: #242832;
+    --esux-border: rgba(255, 255, 255, 0.08);
+    --esux-border-strong: rgba(255, 255, 255, 0.14);
+    --esux-text: #eceef2;
+    --esux-muted: #9aa1ae;
+    --esux-accent: #3b82f6;
+    --esux-accent-soft: #60a5fa;
+
+    --background: var(--esux-bg-0);
+    --background-soft: var(--esux-bg-1);
+    --background-gray: var(--esux-bg-2);
+    --background-panel: var(--esux-bg-1);
+    --background-dark: #0a0b0e;
+    --light-border: var(--esux-border);
+    --text: var(--esux-text);
+    --text-soft: var(--esux-muted);
+    --emphasis: var(--esux-accent);
+    --emphasis-text: #ffffff;
+
+    --eux-bg: var(--esux-bg-0);
+    --eux-surface: var(--esux-bg-1);
+    --eux-surface-hover: var(--esux-bg-2);
+    --eux-border: var(--esux-border);
+    --eux-text: var(--esux-text);
+    --eux-muted: var(--esux-muted);
+    --eux-active-border: var(--esux-accent-soft);
+
+    color-scheme: dark;
+}
+
+html.esux-comfy-theme,
+html.esux-comfy-theme body {
+    background-color: var(--esux-bg-0);
+    color: var(--esux-text);
+}
+
+html.esux-comfy-theme .navbar,
+html.esux-comfy-theme #top_nav_bar,
+html.esux-comfy-theme .top-status-bar,
+html.esux-comfy-theme .t2i-top-bar,
+html.esux-comfy-theme #t2i_top_bar,
+html.esux-comfy-theme .t2i-bottom-bar,
+html.esux-comfy-theme #t2i_bottom_bar,
+html.esux-comfy-theme #bottom_info_bar,
+html.esux-comfy-theme #input_sidebar,
+html.esux-comfy-theme .input-sidebar,
+html.esux-comfy-theme .main-image-area,
+html.esux-comfy-theme .current_image_wrapbox,
+html.esux-comfy-theme .tab-content {
+    background-color: var(--esux-bg-1);
+    border-color: var(--esux-border);
+    color: var(--esux-text);
+}
+
+html.esux-comfy-theme .main-image-area,
+html.esux-comfy-theme .current_image_wrapbox,
+html.esux-comfy-theme #imagehistorybrowser-content {
+    background-color: var(--esux-bg-0);
+}
+
+html.esux-comfy-theme .nav-tabs {
+    border-bottom: 1px solid var(--esux-border);
+    background-color: var(--esux-bg-1);
+}
+
+html.esux-comfy-theme .nav-tabs .nav-link {
+    color: var(--esux-muted);
+    border: 1px solid transparent;
+    border-radius: 8px 8px 0 0;
+    background: transparent;
+}
+
+html.esux-comfy-theme .nav-tabs .nav-link:hover {
+    color: var(--esux-text);
+    background-color: var(--esux-bg-2);
+    border-color: var(--esux-border);
+}
+
+html.esux-comfy-theme .nav-tabs .nav-link.active {
+    color: var(--esux-text);
+    background-color: var(--esux-bg-2);
+    border-color: var(--esux-border-strong) var(--esux-border-strong) var(--esux-bg-2);
+    box-shadow: inset 0 2px 0 var(--esux-accent-soft);
+}
+
+html.esux-comfy-theme .input-group {
+    background-color: var(--esux-bg-1);
+    border: 1px solid var(--esux-border);
+    border-radius: 8px;
+}
+
+html.esux-comfy-theme .input-group-header {
+    background-color: var(--esux-bg-2);
+    border-bottom: 1px solid var(--esux-border);
+    border-radius: 8px 8px 0 0;
+    color: var(--esux-text);
+}
+
+/* Inputs, textareas, selects (visual styling ONLY — never alters prompt box dimensions) */
+html.esux-comfy-theme input[type="text"],
+html.esux-comfy-theme input[type="number"],
+html.esux-comfy-theme input[type="url"],
+html.esux-comfy-theme input[type="search"],
+html.esux-comfy-theme textarea,
+html.esux-comfy-theme select,
+html.esux-comfy-theme .auto-text,
+html.esux-comfy-theme .auto-dropdown,
+html.esux-comfy-theme .eux-input,
+html.esux-comfy-theme .eux-select {
+    background-color: var(--esux-bg-2);
+    border: 1px solid var(--esux-border);
+    border-radius: 6px;
+    color: var(--esux-text);
+}
+
+html.esux-comfy-theme input:focus,
+html.esux-comfy-theme textarea:focus,
+html.esux-comfy-theme select:focus,
+html.esux-comfy-theme .auto-text:focus,
+html.esux-comfy-theme .auto-dropdown:focus {
+    outline: none;
+    border-color: var(--esux-accent-soft);
+    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.25);
+}
+
+/* Buttons (visual palette ONLY — preserves exact native & v1 dimensions) */
+html.esux-comfy-theme .basic-button,
+html.esux-comfy-theme .btn-secondary,
+html.esux-comfy-theme .eux-btn {
+    background-color: var(--esux-bg-2);
+    border: 1px solid var(--esux-border);
+    color: var(--esux-text);
+    border-radius: 6px;
+}
+
+html.esux-comfy-theme .basic-button:hover,
+html.esux-comfy-theme .btn-secondary:hover,
+html.esux-comfy-theme .eux-btn:hover {
+    background-color: var(--esux-bg-3);
+    border-color: var(--esux-border-strong);
+    color: #ffffff;
+}
+
+html.esux-comfy-theme .basic-button.interrupt-button,
+html.esux-comfy-theme .eux-btn-danger {
+    background-color: #3a181d;
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fecaca;
+}
+
+html.esux-comfy-theme .eux-btn-primary,
+html.esux-comfy-theme .btn-primary,
+html.esux-comfy-theme #alt_generate_button {
+    background-color: var(--esux-accent);
+    border-color: rgba(96, 165, 250, 0.45);
+    color: #ffffff;
+}
+
+html.esux-comfy-theme .eux-btn-primary:hover,
+html.esux-comfy-theme .btn-primary:hover,
+html.esux-comfy-theme #alt_generate_button:hover {
+    background-color: #2563eb;
+    border-color: var(--esux-accent-soft);
+}
+
+html.esux-comfy-theme .image-block,
+html.esux-comfy-theme .model-block,
+html.esux-comfy-theme .preset-block {
+    background-color: var(--esux-bg-2);
+    border: 1px solid var(--esux-border);
+    border-radius: 8px;
+}
+
+html.esux-comfy-theme .image-block:hover,
+html.esux-comfy-theme .model-block:hover,
+html.esux-comfy-theme .preset-block:hover {
+    border-color: var(--esux-border-strong);
+}
+
+/* Selected / active model & preset highlight (ComfyUI minimalist dark-blue accent) */
+html.esux-comfy-theme .model-block.model-loaded:not(.model-selected) {
+    border-color: rgba(96, 165, 250, 0.45);
+}
+
+html.esux-comfy-theme .model-block.model-selected,
+html.esux-comfy-theme .preset-block.preset-block-selected {
+    background-color: #172a4a;
+    border-color: var(--esux-accent-soft);
+    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35), inset 0 1px 0 rgba(147, 197, 253, 0.14);
+}
+
+html.esux-comfy-theme .model-block.model-selected:hover,
+html.esux-comfy-theme .preset-block.preset-block-selected:hover {
+    background-color: #1b345d;
+    border-color: #93c5fd;
+}
+
+html.esux-comfy-theme .model-block.model-selected .model-descblock,
+html.esux-comfy-theme .preset-block.preset-block-selected .model-descblock {
+    background-color: #1b345d;
+    color: #f0f6ff;
+    font-weight: 600;
+}
+
+html.esux-comfy-theme .model-block.model-selected .model-descblock-name,
+html.esux-comfy-theme .preset-block.preset-block-selected .model-descblock-name {
+    color: #ffffff;
+}
+
+html.esux-comfy-theme .modal-content,
+html.esux-comfy-theme .eux-modal,
+html.esux-comfy-theme .sui-popover,
+html.esux-comfy-theme .dropdown-menu,
+html.esux-comfy-theme .eux-hover-zoom,
+html.esux-comfy-theme .eux-hover-preview {
+    background-color: var(--esux-bg-1);
+    border: 1px solid var(--esux-border-strong);
+    border-radius: 10px;
+    color: var(--esux-text);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+html.esux-comfy-theme .modal-header,
+html.esux-comfy-theme .eux-modal-header,
+html.esux-comfy-theme .modal-footer,
+html.esux-comfy-theme .eux-modal-footer {
+    background-color: var(--esux-bg-2);
+    border-color: var(--esux-border);
+}
+
+html.esux-comfy-theme .eux-modal-header {
+    border-radius: 10px 10px 0 0;
+}
+
+html.esux-comfy-theme .eux-modal-footer {
+    border-radius: 0 0 10px 10px;
+}
+
+html.esux-comfy-theme .eux-drawer {
+    background-color: var(--esux-bg-0);
+    border-left: 1px solid var(--esux-border-strong);
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.45);
+}
+
+html.esux-comfy-theme .eux-drawer-header {
+    background-color: var(--esux-bg-1);
+    border-bottom: 1px solid var(--esux-border);
+}
+
+html.esux-comfy-theme .eux-toast {
+    background-color: var(--esux-bg-2);
+    border: 1px solid var(--esux-border-strong);
+    border-radius: 8px;
+    color: var(--esux-text);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+html.esux-comfy-theme * {
+    scrollbar-width: thin;
+    scrollbar-color: #2b303c #0d0e11;
+}
+
+html.esux-comfy-theme ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+html.esux-comfy-theme ::-webkit-scrollbar-track {
+    background: #0d0e11;
+}
+
+html.esux-comfy-theme ::-webkit-scrollbar-thumb {
+    background: #2b303c;
+    border-radius: 999px;
+}
+
+html.esux-comfy-theme ::-webkit-scrollbar-thumb:hover {
+    background: #3d4455;
+}
+
+/* ==========================================================================
+   Module 6C: Smooth-Scroll Performance Boost (html.esux-perf-mode)
+   Uses content-visibility: auto + contain: layout style (NEVER contain: paint)
+   and explicitly excludes popovers/focused dropdown groups so nothing clips.
+   ========================================================================== */
+html.esux-perf-mode #input_sidebar,
+html.esux-perf-mode .input-sidebar,
+html.esux-perf-mode #main_inputs_area,
+html.esux-perf-mode .tab-content,
+html.esux-perf-mode #imagehistorybrowser-content {
+    will-change: scroll-position;
+    overscroll-behavior: contain;
+}
+
+html.esux-perf-mode #main_inputs_area > .input-group:not(.sui-popover):not(.esux-group-focused):not(.esux-popover-open),
+html.esux-perf-mode #input_sidebar .input-group:not(.sui-popover):not(.esux-group-focused):not(.esux-popover-open),
+html.esux-perf-mode .input-sidebar .input-group:not(.sui-popover):not(.esux-group-focused):not(.esux-popover-open) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+    contain: layout style;
+}
+
+html.esux-perf-mode #main_inputs_area .input-group:has(.sui-popover-visible),
+html.esux-perf-mode #input_sidebar .input-group:has(.sui-popover-visible),
+html.esux-perf-mode .input-sidebar .input-group:has(.sui-popover-visible),
+html.esux-perf-mode #main_inputs_area .input-group:has(select:focus),
+html.esux-perf-mode #input_sidebar .input-group:has(select:focus),
+html.esux-perf-mode .input-sidebar .input-group:has(select:focus),
+html.esux-perf-mode #main_inputs_area .input-group:has(.dropdown-menu.show),
+html.esux-perf-mode #input_sidebar .input-group:has(.dropdown-menu.show),
+html.esux-perf-mode .input-sidebar .input-group:has(.dropdown-menu.show),
+html.esux-perf-mode .input-group.esux-group-focused,
+html.esux-perf-mode .input-group.esux-popover-open {
+    content-visibility: visible !important;
+    contain: none !important;
+}
+
+html.esux-perf-mode .image-block,
+html.esux-perf-mode .model-block,
+html.esux-perf-mode .preset-block {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 180px;
+    contain: layout style;
+}
+
+html.esux-perf-mode.esux-scrolling .input-group,
+html.esux-perf-mode.esux-scrolling .image-block,
+html.esux-perf-mode.esux-scrolling .model-block,
+html.esux-perf-mode.esux-scrolling .preset-block {
+    transition: none !important;
+}
+
+/* ==========================================================================
+   Module 6D: Optimistic Instant Visual Image Delete (.esux-deleting)
+   ========================================================================== */
+.image-block.esux-deleting {
+    transition: opacity 0.12s ease, transform 0.12s ease !important;
+    opacity: 0 !important;
+    transform: scale(0.96) !important;
+    pointer-events: none !important;
+}
+
+.image-block.esux-deleted-collapsed {
+    display: none !important;
+}
+
+/* ==========================================================================
+   Module 7: Image History "Today only" checkbox + empty-day banner
+   ========================================================================== */
+.esux-history-scope {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    color: var(--eux-text);
+    font-weight: normal;
+}
+
+.esux-history-scope .esux-history-today-checkbox {
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--eux-active-border);
+}
+
+.esux-history-scope .esux-history-today-hint {
+    color: var(--eux-muted);
+    font-size: 0.85em;
+    opacity: 0.85;
+}
+
+.esux-history-today-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 24px auto;
+    padding: 22px 24px;
+    max-width: 520px;
+    text-align: center;
+    border: 1px dashed var(--eux-border);
+    border-radius: 6px;
+    background: var(--eux-surface);
+    color: var(--eux-text);
+    line-height: 1.45;
+}
+
+.esux-history-today-empty-title {
+    font-size: 1.1em;
+    font-weight: 600;
+}
+
+.esux-history-today-empty-sub {
+    color: var(--eux-muted);
+    font-size: 0.95em;
+}
+
+.esux-history-today-empty-path {
+    opacity: 0.75;
+    font-size: 0.9em;
+}
+
+.esux-history-today-empty .esux-history-show-all {
+    margin-top: 6px;
+    padding: 6px 16px;
+    font-size: 1em;
+    border-color: var(--eux-active-border);
+}
+
+/* ==========================================================================
+   Module 8: Sampler / Scheduler Quick-Switcher (v2.4.0-preview)
+   Compact, minimalist ComfyUI-style block placed right above the Sampling group.
+   ========================================================================== */
+.esux-sps {
+    margin: 4px 2px 6px;
+    padding: 6px 8px 6px;
+    border: 1px solid var(--eux-border);
+    border-radius: 5px;
+    background: var(--eux-surface);
+    color: var(--eux-text);
+    font-size: 0.8rem;
+    line-height: 1.3;
+}
+
+.esux-sps-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.esux-sps-title {
+    font-size: 0.78rem;
+    color: var(--eux-muted);
+    letter-spacing: 0.01em;
+}
+
+.esux-sps-badge {
+    font-size: 0.72rem;
+    color: var(--eux-active-border);
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60%;
+}
+
+.esux-sps-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.esux-sps-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 26px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-bg);
+    color: var(--eux-text);
+    font-size: 0.8rem;
+}
+
+.esux-sps-select.esux-sps-matched {
+    border-color: var(--eux-active-border);
+}
+
+.esux-sps-select.esux-sps-custom {
+    color: var(--eux-muted);
+}
+
+.esux-sps-btn {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-bg);
+    color: var(--eux-text);
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.esux-sps-btn:hover,
+.esux-sps-mini:hover,
+.esux-sps-wide:hover {
+    border-color: var(--eux-active-border);
+    background: var(--eux-surface-hover);
+}
+
+.esux-sps-btn-active {
+    border-color: var(--eux-active-border);
+}
+
+.esux-sps-desc {
+    margin-top: 3px;
+    font-size: 0.72rem;
+    color: var(--eux-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.esux-sps-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: 4px;
+}
+
+.esux-sps-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-weight: normal;
+    font-size: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.esux-sps-check input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--eux-active-border);
+}
+
+.esux-sps-editor {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--eux-border);
+}
+
+.esux-sps-ed-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+}
+
+.esux-sps-wide,
+.esux-sps-mini {
+    border-radius: 4px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-bg);
+    color: var(--eux-text);
+    font-size: 0.74rem;
+    line-height: 1.2;
+    padding: 3px 7px;
+    cursor: pointer;
+}
+
+.esux-sps-wide {
+    width: 100%;
+    text-align: left;
+    margin-bottom: 4px;
+}
+
+.esux-sps-mini {
+    min-width: 22px;
+}
+
+.esux-sps-primary {
+    border-color: var(--eux-active-border);
+}
+
+.esux-sps-del:hover {
+    border-color: var(--eux-danger-border);
+    background: var(--eux-danger-bg);
+}
+
+.esux-sps-list {
+    max-height: 220px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 2px 0 4px;
+}
+
+.esux-sps-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 3px;
+    border-radius: 3px;
+}
+
+.esux-sps-item:hover {
+    background: var(--eux-surface-hover);
+}
+
+.esux-sps-item-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.esux-sps-item-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.76rem;
+}
+
+.esux-sps-item-meta {
+    color: var(--eux-muted);
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.esux-sps-form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 4px 0 6px;
+    padding: 6px;
+    border: 1px solid var(--eux-border);
+    border-radius: 4px;
+    background: var(--eux-bg);
+}
+
+.esux-sps-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    font-weight: normal;
+    font-size: 0.72rem;
+    color: var(--eux-muted);
+}
+
+.esux-sps-form label.f-only-lbl {
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+}
+
+.esux-sps-form input[type="text"],
+.esux-sps-form input[type="number"],
+.esux-sps-form select {
+    width: 100%;
+    min-width: 0;
+    height: 24px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--eux-border);
+    background: var(--eux-surface);
+    color: var(--eux-text);
+    font-size: 0.76rem;
+}
+
+.esux-sps-form input:disabled {
+    opacity: 0.45;
+}
+
+.esux-sps-form-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+}
+
+.esux-sps-restore-lbl {
+    margin: 2px 0 4px;
+}
+
+.esux-sps-ed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.esux-sps [hidden] {
+    display: none !important;
+}
+
+/* ==========================================================================
+   v2.5.0-preview — Module 8: quiet Refiner default hint
+   ========================================================================== */
+.esux-sps-refiner-hint {
+    margin-top: 3px;
+    color: var(--eux-muted, #8b93a1);
+    font-size: 0.78em;
+    opacity: 0.85;
+    line-height: 1.3;
+}
+.esux-sps-refiner-hint .eux-bi-ru {
+    opacity: 0.85;
+}
+.esux-sps-refiner-hint-custom {
+    color: #9fb8dc;
+}
+
+/* ==========================================================================
+   v2.5.1-preview — Module 2: sticky Group Active / Ungroup toolbar at the TOP of Inputs
+   (the v2.5.0 bottom-bar checkbox and .advanced_input_checkbox framing were removed so
+   "Display Advanced Options?" keeps its clean native layout)
+   ========================================================================== */
+#eux-groups-toolbar.eux-groups-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    margin: 0 0 6px;
+    background: var(--esux-bg-panel, #181a20);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    overflow-x: auto;
+}
+#eux-groups-toolbar .eux-groups-refresh {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--eux-muted, #8b93a1);
+    font-size: 0.9em;
+    line-height: 1;
+    padding: 2px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.8;
+}
+#eux-groups-toolbar .eux-groups-refresh:hover {
+    opacity: 1;
+    color: #93c5fd;
+    border-color: rgba(148, 163, 184, 0.25);
+}
+
+/* Quick current-model selector in the bottom info bar */
+.bottom-info-bar-component.esux-current-model-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    max-width: min(26rem, 45vw);
+    min-width: 0;
+}
+select.current_model_view.esux-current-model-framed {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding-right: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 5px;
+    background-color: rgba(255, 255, 255, 0.03);
+    padding: 0 4px;
+    max-width: min(22rem, 38vw);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+select.current_model_view.esux-current-model-framed:hover {
+    border-color: rgba(96, 165, 250, 0.5);
+    background-color: rgba(255, 255, 255, 0.06);
+}
+.bottom-info-bar-component.esux-current-model-cell::after {
+    content: '\25BE';
+    color: var(--eux-muted, #8b93a1);
+    font-size: 0.8em;
+    pointer-events: none;
+    opacity: 0.8;
+}
+
+/* ==========================================================================
+   v2.5.0-preview — Module 3/6: Models tab hover vs selected states
+   ========================================================================== */
+html.esux-comfy-theme #model_list .model-block:hover,
+html.esux-comfy-theme #model_list .browser-list-entry:hover,
+html.esux-comfy-theme #model_list .browser-details-list-entry:hover,
+html.esux-comfy-theme .preset-block:hover {
+    background-color: rgba(255, 255, 255, 0.085);
+}
+
+html.esux-comfy-theme .model-block.model-selected,
+html.esux-comfy-theme #model_list .model-selected,
+html.esux-comfy-theme .preset-block.preset-block-selected {
+    background-color: #172a4a;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    box-shadow: none;
+}
+html.esux-comfy-theme .model-block.model-selected:hover,
+html.esux-comfy-theme #model_list .model-selected:hover,
+html.esux-comfy-theme .preset-block.preset-block-selected:hover {
+    background-color: #1b345d;
+    border-color: rgba(96, 165, 250, 0.45);
+    box-shadow: none;
+}
+html.esux-comfy-theme .model-block.model-selected .model-descblock,
+html.esux-comfy-theme .preset-block.preset-block-selected .model-descblock {
+    background-color: transparent;
+    color: #7cc4fa;
+    font-weight: 600;
+}
+html.esux-comfy-theme .model-block.model-selected .model-descblock-name,
+html.esux-comfy-theme .model-block.model-selected .model-descblock,
+html.esux-comfy-theme #model_list .model-selected .browser-list-entry-text,
+html.esux-comfy-theme #model_list .model-selected .browser-details-list-entry-text,
+html.esux-comfy-theme #model_list .model-selected .image-preview-text,
+html.esux-comfy-theme .preset-block.preset-block-selected .model-descblock-name,
+html.esux-comfy-theme .preset-block.preset-block-selected .preset-descblock {
+    color: #7cc4fa;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   v2.5.0-preview — Module 9: Model Queue / Scenario Runner
+   ========================================================================== */
+.esux-mq-button {
+    align-self: stretch;
+    flex: 0 0 auto;
+    margin: 0 4px 0 6px;
+    padding: 0.1rem 0.55rem 0.2rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 0.5rem;
+    opacity: 0.85;
+}
+.esux-mq-button.esux-mq-on {
+    opacity: 1;
+    background-color: #172a4a !important;
+    border-color: rgba(96, 165, 250, 0.55) !important;
+    color: #7cc4fa !important;
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.25);
+}
+.esux-mq-button.esux-mq-running {
+    border-color: rgba(96, 165, 250, 0.8) !important;
+}
+
+.esux-mq-popover {
+    position: fixed;
+    z-index: 1060;
+    width: min(420px, calc(100vw - 16px));
+    max-height: min(70vh, 560px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 8px;
+    background: #14161a;
+    color: #d6dbe3;
+    font-size: 0.82rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.esux-mq-popover[hidden] { display: none !important; }
+.esux-mq-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+.esux-mq-title { font-weight: 600; }
+.esux-mq-close {
+    border: none;
+    background: transparent;
+    color: #8b93a1;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.esux-mq-close:hover { color: #ffffff; }
+.esux-mq-active-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    cursor: pointer;
+    font-weight: normal;
+}
+.esux-mq-active-row input { margin: 0; }
+.esux-mq-hint {
+    color: #8b93a1;
+    font-size: 0.78em;
+    margin: 2px 0 6px;
+}
+.esux-mq-picker {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+.esux-mq-filter {
+    flex: 0 0 34%;
+    min-width: 0;
+    background: #1c1f26;
+    color: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 5px;
+    padding: 2px 6px;
+}
+.esux-mq-modelselect {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: #1c1f26;
+    color: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 5px;
+    padding: 2px 4px;
+    text-overflow: ellipsis;
+}
+.esux-mq-add {
+    flex: 0 0 auto;
+    min-width: 28px;
+    padding: 0 8px;
+}
+.esux-mq-list {
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 6px;
+    padding: 3px;
+    max-height: 240px;
+    overflow: auto;
+    margin-bottom: 6px;
+}
+.esux-mq-empty {
+    color: #8b93a1;
+    padding: 6px;
+    text-align: center;
+}
+.esux-mq-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+.esux-mq-row:hover { background: rgba(255, 255, 255, 0.06); }
+.esux-mq-row.esux-mq-running { background: rgba(255, 255, 255, 0.085); }
+.esux-mq-row.esux-mq-done .esux-mq-name { color: #7cc4fa; }
+.esux-mq-num { flex: 0 0 auto; color: #8b93a1; min-width: 1.3em; text-align: right; }
+.esux-mq-mark { flex: 0 0 1.1em; text-align: center; }
+.esux-mq-done .esux-mq-mark { color: #7cc4fa; }
+.esux-mq-running .esux-mq-mark { color: #93c5fd; }
+.esux-mq-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.esux-mq-preset {
+    flex: 0 1 130px;
+    min-width: 0;
+    max-width: 140px;
+    font-size: 0.76rem;
+    background: #1c1f26;
+    color: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 4px;
+}
+.esux-mq-mini {
+    flex: 0 0 auto;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #aab2bf;
+    cursor: pointer;
+    padding: 0 3px;
+    line-height: 1.2;
+    border-radius: 3px;
+}
+.esux-mq-mini:hover:not(:disabled) { color: #ffffff; border-color: rgba(148, 163, 184, 0.3); }
+.esux-mq-mini:disabled { opacity: 0.3; cursor: default; }
+.esux-mq-actions,
+.esux-mq-templates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+.esux-mq-actions .basic-button,
+.esux-mq-templates .basic-button {
+    font-size: 0.78rem;
+    padding: 2px 7px;
+}
+.esux-mq-tpl-select {
+    flex: 1 1 100px;
+    min-width: 0;
+    background: #1c1f26;
+    color: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 4px;
+    font-size: 0.78rem;
+}
+.esux-mq-status {
+    color: #8b93a1;
+    font-size: 0.78em;
+    min-height: 1em;
+}
+
+/* ==========================================================================
+   Model Queue polish: graphite inactive button, + multi-select model picker
+   ========================================================================== */
+.esux-mq-button:not(.esux-mq-on):not(.esux-mq-running) {
+    background: #1c1f26 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #eceef2 !important;
+    box-shadow: none !important;
+}
+.esux-mq-button:not(.esux-mq-on):not(.esux-mq-running):hover {
+    background: #242832 !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+}
+.esux-mq-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 0 0 6px;
+    padding: 0 12px;
+    font-weight: 600;
+    opacity: 1;
+}
+.esux-mq-ico {
+    flex: 0 0 auto;
+    opacity: 0.9;
+}
+
+.esux-mq-picker { display: flex; justify-content: flex-start; }
+.esux-mq-add { padding: 2px 10px; font-size: 0.8rem; white-space: nowrap; }
+.esux-mq-add-plus { font-weight: 600; }
+
+.esux-mq-modelpicker {
+    position: fixed;
+    z-index: 1080;
+    width: min(340px, calc(100vw - 24px));
+    max-height: min(60vh, 440px);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    border-radius: 8px;
+    background: #181a20;
+    color: #d6dbe3;
+    font-size: 0.82rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+}
+.esux-mq-modelpicker[hidden] { display: none !important; }
+.esux-mq-pk-search-wrap {
+    position: sticky;
+    top: 0;
+    padding: 6px;
+    background: #181a20;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+.esux-mq-pk-search {
+    width: 100%;
+    box-sizing: border-box;
+    background: #1c1f26;
+    color: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 5px;
+    padding: 3px 7px;
+}
+.esux-mq-pk-list {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 3px;
+    min-height: 60px;
+}
+.esux-mq-pk-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+}
+.esux-mq-pk-item:hover { background: rgba(255, 255, 255, 0.08); }
+.esux-mq-pk-item.esux-mq-pk-checked { background: rgba(96, 165, 250, 0.10); }
+.esux-mq-pk-cb { margin: 0; pointer-events: none; accent-color: #60a5fa; }
+.esux-mq-pk-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.esux-mq-pk-current .esux-mq-pk-name { color: #7cc4fa; }
+.esux-mq-pk-inq {
+    flex: 0 0 auto;
+    color: #8b93a1;
+    font-size: 0.74em;
+    opacity: 0.85;
+}
+.esux-mq-pk-badge {
+    flex: 0 0 auto;
+    min-width: 1.3em;
+    text-align: center;
+    font-size: 0.76em;
+    font-weight: 600;
+    color: #7cc4fa;
+}
+.esux-mq-pk-empty { color: #8b93a1; text-align: center; padding: 8px; }
+.esux-mq-pk-foot {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    gap: 5px;
+    padding: 6px;
+    background: #181a20;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+.esux-mq-pk-foot .basic-button { font-size: 0.78rem; padding: 2px 9px; white-space: nowrap; }
+.esux-mq-pk-add {
+    background-color: #1d4ed8 !important;
+    border-color: rgba(96, 165, 250, 0.55) !important;
+    color: #ffffff !important;
+}
+.esux-mq-pk-add:disabled { opacity: 0.45; }
+.esux-mq-pk-clear, .esux-mq-pk-cancel { opacity: 0.85; }
+
+/* v2.5.2 Sampler Presets quick-save spacing (native style, no extra highlight) */
+.esux-sps-quick-save {
+    margin-top: 6px;
+}
+.esux-sps-refiner-hint {
+    margin-top: 5px;
+    line-height: 1.35;
+}
+
+.esux-mq-btn-stack {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.1;
+}
+.esux-mq-btn-main {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.esux-mq-btn-sub {
+    font-size: 0.64rem;
+    font-weight: 400;
+    opacity: 0.72;
+    margin-top: 1px;
+}
+
+/* ==========================================================================
+   v2.5.3-preview — Model Chain player controls (▶ / ⏸ / ■) + paused state
+   ========================================================================== */
+.esux-mq-actions .esux-mq-play,
+.esux-mq-actions .esux-mq-pause,
+.esux-mq-actions .esux-mq-stop {
+    background: #1c1f26 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #eceef2 !important;
+    border-radius: 5px;
+    padding: 3px 10px;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+.esux-mq-actions .esux-mq-play:hover:not(:disabled),
+.esux-mq-actions .esux-mq-pause:hover:not(:disabled) {
+    background: #242832 !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+}
+.esux-mq-actions .esux-mq-play:not(:disabled) {
+    border-color: rgba(96, 165, 250, 0.45) !important;
+    color: #9fd0fb !important;
+}
+.esux-mq-actions .esux-mq-stop:hover:not(:disabled) {
+    background: #2a2226 !important;
+    border-color: rgba(248, 113, 113, 0.55) !important;
+    color: #fecaca !important;
+}
+.esux-mq-actions .basic-button:disabled { opacity: 0.4; cursor: default; }
+
+.esux-mq-button.esux-mq-paused {
+    background: #1c1f26 !important;
+    border: 1px solid rgba(148, 163, 184, 0.38) !important;
+    color: #c3cad6 !important;
+    box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.08) !important;
+}
+.esux-mq-button.esux-mq-paused .esux-mq-btn-sub { color: #9aa3b2; }
+
+button.esux-mq-mark {
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 3px;
+    line-height: 1.2;
+    font-size: inherit;
+}
+button.esux-mq-mark:hover { border-color: rgba(148, 163, 184, 0.4); background: rgba(255, 255, 255, 0.06); }
+.esux-mq-row.esux-mq-queued .esux-mq-mark { color: #fcd34d; }
+
+/* ==========================================================================
+   v2.5.3-preview — History "Download selected" button
+   ========================================================================== */
+.esux-histdl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 6px;
+    padding: 3px 9px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    vertical-align: middle;
+    background: #1c1f26 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #9aa3b2 !important;
+    box-shadow: none !important;
+    opacity: 0.7;
+}
+.esux-histdl-btn:disabled { cursor: default; }
+.esux-histdl-btn.esux-histdl-has {
+    opacity: 1;
+    color: #eceef2 !important;
+    border-color: rgba(96, 165, 250, 0.5) !important;
+    cursor: pointer;
+}
+.esux-histdl-btn.esux-histdl-has:hover {
+    background: #242832 !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   v2.5.4-preview — Sampler Chain (shares the Model Chain graphite look)
+   ========================================================================== */
+.esux-sc-button { margin-left: 6px; }
+.esux-sc-templates { margin-bottom: 6px; }
+.esux-sc-addbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 6px;
+}
+.esux-sc-addbar-lbl {
+    flex: 0 0 auto;
+    color: #aab2bf;
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+.esux-sc-addbar select {
+    flex: 1 1 0;
+    min-width: 0;
+    background: #1c1f26;
+    color: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 5px;
+    padding: 2px 4px;
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+}
+.esux-sc-plus-sep { flex: 0 0 auto; color: #8b93a1; }
+.esux-sc-add-btn {
+    flex: 0 0 auto;
+    min-width: 28px;
+    padding: 0 8px;
+    font-weight: 600;
+}
+button.esux-sc-pair {
+    flex: 0 1 auto;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: inherit;
+    padding: 1px 5px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: inherit;
+    text-align: left;
+    overflow: hidden;
+    white-space: nowrap;
+}
+button.esux-sc-pair:hover {
+    border-color: rgba(96, 165, 250, 0.45);
+    background: rgba(96, 165, 250, 0.08);
+    color: #ffffff;
+}
+.esux-sc-sep { color: #8b93a1; }
+.esux-mq-done .esux-sc-pair { color: #7cc4fa; }
+.esux-sc-warn {
+    flex: 0 0 auto;
+    color: #9aa3b2;
+    opacity: 0.75;
+    font-size: 0.78em;
+    cursor: help;
+}
+.esux-sc-spacer { flex: 1 1 auto; }
+.esux-sc-templates .esux-sc-tpl-del:disabled { opacity: 0.4; cursor: default; }
+
+/* v2.5.5: Sampler Chain "Same in Refiner" toggle next to "Scenario active" */
+.esux-sc-active-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+.esux-sc-refiner-row {
+    color: #b8bfca;
+    font-size: 0.92em;
+}
+
+/* v2.5.5-fix: symmetrical uniform buttons + split-mode vertical dock under Generate */
+#alt_prompt_region {
+    box-sizing: border-box;
+}
+html.eux-split-active #alt_prompt_region {
+    max-width: var(--eux-center-w, 100%) !important;
+    width: var(--eux-center-w, 100%) !important;
+}
+#alt_prompt_region .alt_prompt_main_line {
+    display: flex;
+    flex-wrap: nowrap !important;
+    align-items: flex-start;
+    gap: 6px;
+}
+#alt_prompt_region .alt_prompt_textboxes {
+    flex: 1 1 160px !important;
+    min-width: 130px !important;
+}
+#alt_prompt_region .alt-prompt-buttons-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 6px;
+    flex: 0 0 auto;
+    max-width: 100%;
+}
+/* Keep SwarmUI's native Generate + dropdown + interrupt flush together */
+#alt_prompt_region #alt_generate_button,
+#alt_prompt_region #alt_center_button,
+#alt_prompt_region #alt_interrupt_button {
+    margin: 0 !important;
+}
+/* Uniform, symmetrical width & spacing for our 3 dock buttons */
+#alt_prompt_region .eux-prompt-studio-btn,
+#alt_prompt_region .esux-mq-button,
+#alt_prompt_region .esux-sc-button {
+    margin: 0 !important;
+    width: 158px;
+    min-width: 158px;
+    max-width: 158px;
+    box-sizing: border-box;
+    justify-content: center;
+    border-radius: 0.5rem !important;
+    padding: 0 10px !important;
+    flex: 0 0 158px;
+}
+/* When Prompt Studio split pane is open: keep Generate on top row and stack our 3 buttons vertically right beneath it */
+html.eux-split-active #alt_prompt_region .alt-prompt-buttons-wrapper {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    align-content: flex-start !important;
+    gap: 4px !important;
+    width: 186px !important;
+    flex: 0 0 186px !important;
+}
+html.eux-split-active #alt_prompt_region #alt_generate_button {
+    flex: 1 1 auto !important;
+    height: 2.25rem !important;
+    min-height: 2.25rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 0.92rem !important;
+}
+html.eux-split-active #alt_prompt_region #alt_center_button,
+html.eux-split-active #alt_prompt_region #alt_interrupt_button {
+    flex: 0 0 auto !important;
+    height: 2.25rem !important;
+    min-height: 2.25rem !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+html.eux-split-active #alt_prompt_region .eux-prompt-studio-btn,
+html.eux-split-active #alt_prompt_region .esux-mq-button,
+html.eux-split-active #alt_prompt_region .esux-sc-button {
+    flex: 0 0 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 1.72rem !important;
+    min-height: 1.72rem !important;
+    padding: 0 8px !important;
+    font-size: 0.74rem !important;
+    justify-content: flex-start !important;
+}
+html.eux-split-active #alt_prompt_region .esux-mq-btn-sub {
+    display: none !important;
+}
+html.eux-split-active #alt_prompt_region .esux-mq-btn-main {
+    font-size: 0.74rem !important;
+}
+
+/* v2.5.5-picker: collapsible pick-from-templates checklist */
+.esux-sc-pick-btn {
+    padding: 2px 7px !important;
+    font-size: 0.72rem !important;
+    white-space: nowrap;
+}
+.esux-sc-picker {
+    margin: 6px 0;
+    padding: 6px 8px;
+    background: #14171d;
+    border: 1px solid #2b313d;
+    border-radius: 6px;
+}
+.esux-sc-picker-list {
+    max-height: 190px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.esux-sc-picker-grp {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.esux-sc-picker-hdr {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #9aa3b2;
+    padding: 2px 0;
+    border-bottom: 1px solid #232833;
+}
+.esux-sc-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    color: #d6dce6;
+    cursor: pointer;
+    padding: 1px 2px;
+    border-radius: 3px;
+}
+.esux-sc-picker-row:hover { background: #1e232d; }
+.esux-sc-picker-row.esux-sc-picker-has { opacity: 0.62; }
+.esux-sc-picker-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid #232833;
+}
+
+/* v2.5.5-inline-row: inline sampler/scheduler dropdowns inside Sampler Chain rows */
+.esux-sc-addbar .esux-sc-add-btn {
+    padding: 2px 8px !important;
+    font-size: 0.74rem !important;
+    white-space: nowrap;
+}
+.esux-sc-row-sel {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 138px;
+    background: #171a21;
+    color: #e2e6ee;
+    border: 1px solid #2d3340;
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-size: 0.74rem;
+    height: 22px;
+}
+.esux-sc-row-sel:focus {
+    outline: none;
+    border-color: #4b7bec;
+}
+.esux-sc-apply {
+    color: #7cc4fa !important;
+}
+
+/* v2.5.5-mq-custom-pair: inline custom sampler+scheduler picker in Model Chain */
+.esux-mq-custom-pair {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 6px 5px 28px;
+    margin-bottom: 3px;
+    background: #14171d;
+    border-radius: 5px;
+}
+.esux-mq-custom-pair .esux-sc-row-sel {
+    max-width: none;
+}
+
+.esux-sc-row.esux-sc-row-new {
+    background: rgba(96, 165, 250, 0.14);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    box-shadow: inset 3px 0 0 rgba(96, 165, 250, 0.85);
+}

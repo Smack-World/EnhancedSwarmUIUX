@@ -149,7 +149,7 @@
             hideTimer = setTimeout(hidePopover, 60);
         }, true);
 
-        document.addEventListener('scroll', hidePopover, true);
+        document.addEventListener('scroll', () => { if (activeEntry) hidePopover(); }, { capture: true, passive: true });
         window.addEventListener('blur', hidePopover);
     });
 })();

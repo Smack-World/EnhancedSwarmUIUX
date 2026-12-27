@@ -167,11 +167,25 @@
 
     UX.onReady(() => {
         enhancePathsSection();
-        const serverTab = document.getElementById('server_settings_container') || document.body;
-        const obs = new MutationObserver(() => {
-            clearTimeout(enhancePathsSection._t);
-            enhancePathsSection._t = setTimeout(enhancePathsSection, 150);
-        });
-        obs.observe(serverTab, { childList: true, subtree: true });
+        let observed = false;
+        const attachObserver = () => {
+            const serverTab = document.getElementById('server_settings_container');
+            if (!serverTab || observed) return false;
+            observed = true;
+            const obs = new MutationObserver(() => {
+                clearTimeout(enhancePathsSection._t);
+                enhancePathsSection._t = setTimeout(enhancePathsSection, 220);
+            });
+            obs.observe(serverTab, { childList: true, subtree: true });
+            return true;
+        };
+        if (!attachObserver()) {
+            let tries = 0;
+            const iv = setInterval(() => {
+                tries++;
+                enhancePathsSection();
+                if (attachObserver() || tries >= 15) clearInterval(iv);
+            }, 1500);
+        }
     });
 })();

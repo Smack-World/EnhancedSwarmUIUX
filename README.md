@@ -1,43 +1,57 @@
-# EnhancedSwarmUIUX
+# EnhancedSwarmUIUX v2.0.0
 
-Lightweight, purely additive UX extension for [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) by mcmonkeyprojects.
-Zero SwarmUI core patches — it only adds JS/CSS and one small WebAPI endpoint, styled to match the native SwarmUI theme.
+Лёгкое расширение для [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) (by mcmonkeyprojects): единая тёмная тема в стиле ComfyUI, ускорение интерфейса и набор рабочих инструментов прямо над кнопкой `Generate` и в `Image History`.  
+Расширение не патчит ядро SwarmUI — добавляет только свои скрипты, стили и лёгкий WebAPI-эндпоинт.
 
-## Features
-- **Group Active / Ungroup** toggle for image history.
-- **Native multi-delete** with a **Select All** toggle.
-- **Hover preview zoom** (3–4x).
-- **Prompt Studio** — Split view + Pop-out window, works with a custom URL or an offline HTML file.
-- **Smart ComfyUI Paths & Auto-Scan** in Server Configuration.
-
-## Installation
-**Option A — git (recommended):**
-```
-cd <SWARMUI_FOLDER>/src/Extensions
-git clone https://github.com/Smack-World/EnhancedSwarmUIUX.git EnhancedSwarmUIUX
-```
-Then restart SwarmUI (it rebuilds automatically, or use *Server → Update and Restart*).
-
-**Option B — automatic:** use [Enhanced_SwarmUI.bat](https://github.com/Smack-World/Enhanced-SwarmUI/releases/latest); it installs and updates this extension for you.
-
-**Option C — zip:** download `EnhancedSwarmUIUX.zip` from [Releases](https://github.com/Smack-World/EnhancedSwarmUIUX/releases/latest) and extract it into `<SWARMUI_FOLDER>/src/Extensions/`.
-
-## Status
-This is an initial **v1.0** release. It was deliberately kept small and non-invasive so it does not change how SwarmUI works; minor quirks may exist — please report them in Issues.
+> **Скачать готовый релиз с установщиком:** [Latest Release (`v2.0.0`)](https://github.com/Smack-World/EnhancedSwarmUIUX/releases/latest)
 
 ---
 
-## RU — кратко
-Лёгкое расширение для [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) (автор — mcmonkeyprojects). Ядро SwarmUI не изменяется — только дополнительные JS/CSS в родном стиле.
+## Что нового в v2.0.0
 
-**Возможности:** переключатель «Группировать / Разгруппировать», родное мультиудаление с «Выбрать всё», увеличение превью при наведении (3–4x), Prompt Studio (Split + отдельное окно, свой URL или офлайн-HTML), умные пути ComfyUI и автопоиск.
+### 1. Model Chain (Цепочка моделей)
+- Позволяет прогнать один промпт и текущие параметры через список выбранных моделей по очереди (по умолчанию выключена — `Generate` работает как обычно).
+- Для каждой модели в списке можно выбрать:
+  - **Не менять настройки** — зеркалирует левую панель SwarmUI и его дефолты;
+  - **Текущую связку (изменить…)** — подхватывает текущие `Sampler + Scheduler` с возможностью тут же подправить их руками;
+  - **Отдельную связку** или целый **шаблон связок** из `Sampler Chain`.
+- Опция **«Тот же в Refiner»** включена по умолчанию — выбранные `Sampler + Scheduler` автоматически применяются и к Refiner, если он активен.
+- Сид берётся из левой панели SwarmUI (`-1` = случайный на каждый кадр, фиксированный = честное A/B-сравнение моделей на одном сиде).
 
-**Установка:** `git clone https://github.com/Smack-World/EnhancedSwarmUIUX.git` в `<ПАПКА_SWARMUI>/src/Extensions/EnhancedSwarmUIUX` и перезапуск SwarmUI — или автоматически через [Enhanced_SwarmUI.bat](https://github.com/Smack-World/Enhanced-SwarmUI/releases/latest).
+### 2. Sampler Chain (Цепочка сэмплеров)
+- Взаимоисключающий режим с `Model Chain`: прогоняет один промпт на выбранной модели по списку связок `Sampler + Scheduler` (N связок = N генераций).
+- Встроены проверенные стартовые шаблоны (KREA 2 / Flow, Flux, Qwen, SDXL и др.), можно сохранять свои шаблоны, сбрасывать к базовым и собирать «Свой список» с чистого листа.
+- Кнопки **`+ Текущая связка`** и **`+ Из шаблонов`** добавляют новые строки наверх с подсветкой без случайных дублей; любую строку можно редактировать прямо на месте выпадающими списками `Sampler` и `Scheduler`, а кнопкой `⚡` — мгновенно применить пару в левую панель SwarmUI.
+- Все параметры (`model`, `sampler`, `scheduler`, refiner) штатно пишутся в метаданные изображений SwarmUI (`Reuse Parameters` и нативные `Presets` работают полностью).
 
-**Статус:** первая версия v1.0 — возможны мелкие недочёты, пишите в Issues.
+### 3. Image History: «Только сегодня» (`Today only`)
+- Переключатель **`Только сегодня` / `Вся библиотека`** в истории изображений.
+- Значительно облегчает работу SwarmUI на больших архивах за счёт уменьшения глубины сканирования базы: галерея открывается и листается намного быстрее, при этом полный архив всегда доступен в один клик.
 
-## Credits
+### 4. Массовое скачивание из History (`Скачать выбранные`)
+- Мультивыбор картинок в истории (плюс кнопка «Выбрать все») и массовое сохранение выбранных файлов одной кнопкой.
+- **Папку нужно указать только один раз** — браузер запоминает выбранную директорию и при всех следующих массовых сохранениях автоматически складывает файлы туда же (если браузер не разрешает запись в системную корневую папку вроде «Рабочий стол» или «Загрузки», автоматически срабатывает резервное скачивание файлов подряд).
+
+### 5. Также в комплекте
+- **Prompt Studio** (режим Split / Float / новое окно) с быстрым переключением на [AI Pose Gallery](https://ai-pose-gallery.anhao.app/), [Brandon Library](https://github.com/Smack-World/Brandon-Library) или любой свой URL / локальный HTML. В режиме Split поля промпта и негатива плавно сжимаются, а кнопки аккуратно выстраиваются вертикально под `Generate`.
+- **Единая тёмная тема ComfyUI**, оптимизация производительности, быстрый ховер-зум превью, мгновенное визуальное удаление, группировка активных параметров (`Group Active / Ungroup`) и двуязычные подсказки (RU/EN).
+
+---
+
+## Установка (через `.bat`)
+
+1. Скачайте архив **`EnhancedSwarmUIUX-v2.0.0-with-installer.zip`** из [Releases](https://github.com/Smack-World/EnhancedSwarmUIUX/releases/latest) и распакуйте его (или положите `Install_EnhancedSwarmUIUX.bat` в `<ПАПКА_SWARMUI>`).
+2. Запустите **`Install_EnhancedSwarmUIUX.bat`** (права администратора не требуются).
+3. Если скрипт запущен не из папки SwarmUI, перетащите в окно папку `<ПАПКА_SWARMUI>` (ту, где лежит `launch-windows.bat`) и нажмите Enter.
+4. Выберите пункт установки — скрипт скопирует расширение в `<ПАПКА_SWARMUI>\src\Extensions\EnhancedSwarmUIUX` и выставит флаг пересборки `must_rebuild`.
+5. Перезапустите SwarmUI и обновите страницу в браузере (`Ctrl+F5`).
+
+---
+
+## Благодарности и лицензия
+
 - [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) — mcmonkeyprojects (MIT)
 - [ComfyUI](https://github.com/Comfy-Org/ComfyUI) — Comfy-Org
+- [AI Pose Gallery](https://ai-pose-gallery.anhao.app/) — внешняя ссылка/iframe (сторонние ассеты в репозиторий не включены)
 
 License: MIT

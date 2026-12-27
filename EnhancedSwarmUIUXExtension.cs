@@ -19,6 +19,11 @@ namespace EnhancedSwarmUIUX;
 /// 4. Hover Preview Zoom (Details List & small thumbnails)
 /// 5. Prompt Studio (Split / Float / Pop-out modes, custom sources, offline HTML, update check)
 /// 6. Bilingual EN + subtle RU labels
+/// 7. Image History "Today / Full library" scope toggle (fast start on large archives)
+/// 8. (v2.0.0) Left-sidebar Sampler Presets removed; sampler/scheduler pair groups live in Sampler Chain
+/// 9. Model Queue / Scenario Runner (off by default; runs one prompt through a user-ordered list of models)
+/// 10. History "Download selected" (multi-select download into a chosen folder)
+/// 11. Sampler Chain (off by default; runs one prompt on the current model through editable Sampler + Scheduler pair groups)
 ///
 /// Built strictly on top of SwarmUI by mcmonkeyprojects (https://github.com/mcmonkeyprojects/SwarmUI)
 /// with zero patches to SwarmUI core.
@@ -28,9 +33,9 @@ public class EnhancedSwarmUIUXExtension : Extension
     /// <inheritdoc/>
     public override void OnPreInit()
     {
-        Version = "2.1.0";
+        Version = "2.5.5-preview";
         ExtensionAuthor = "Community";
-        Description = "Native Swarm Classic additive UX polish suite for SwarmUI: Smart ComfyUI Paths & Auto-Scan, Group Active / Ungroup, Always-Ready Multi-Select with Native Delete, Hover Preview Zoom, Bilingual EN/RU labels, and Split/Float/Pop-out Prompt Studio.";
+        Description = "Additive UX, ComfyUI Unified Dark Theme & Performance suite for SwarmUI: ComfyUI dark graphite palette, smooth-scroll render containment, optimistic instant image delete, Smart ComfyUI Paths & Auto-Scan, Group Active / Ungroup, Multi-Select Native Delete, Hover Preview Zoom, Bilingual EN/RU labels, and Split/Pop-out Prompt Studio.";
         License = "MIT";
         Tags = ["ui", "ux", "presets", "history", "paths"];
 
@@ -42,13 +47,18 @@ public class EnhancedSwarmUIUXExtension : Extension
         ScriptFiles.Add("Assets/enhanced_ux_groups.js");
         ScriptFiles.Add("Assets/enhanced_ux_bilingual.js");
         ScriptFiles.Add("Assets/enhanced_ux_promptstudio.js");
+        ScriptFiles.Add("Assets/enhanced_ux_perf.js");
+        ScriptFiles.Add("Assets/enhanced_ux_historyscope.js");
+        ScriptFiles.Add("Assets/enhanced_ux_modelqueue.js");
+        ScriptFiles.Add("Assets/enhanced_ux_historydownload.js");
+        ScriptFiles.Add("Assets/enhanced_ux_samplerchain.js");
     }
 
     /// <inheritdoc/>
     public override void OnInit()
     {
         API.RegisterAPICall(EnhancedUXScanModelPaths, false, Permissions.ReadServerSettings);
-        Logs.Init("[EnhancedSwarmUIUX] Initialized v2.1.0 (1 WebAPI endpoint registered).");
+        Logs.Init("[EnhancedSwarmUIUX] Initialized v2.5.5-preview (1 WebAPI endpoint registered).");
     }
 
     // =========================================================================
