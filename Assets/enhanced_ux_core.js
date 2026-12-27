@@ -71,6 +71,10 @@
             pasteCursorTip: 'Вставить в позицию курсора — вставляет текст из буфера туда, где стоит курсор (или вместо выделенного фрагмента), остальной текст сохраняется (Ctrl+Z отменяет)',
             clearPrompt: 'Очистить промпт',
             clearPromptTip: 'Очистить всё поле (Ctrl+Z отменяет)',
+            copyPrompt: 'Скопировать промпт',
+            copyPromptTip: 'Скопировать промпт — копирует весь текст этого поля в буфер обмена',
+            copyPromptEmpty: 'Поле пустое — копировать нечего.',
+            copyPromptFail: 'Не удалось скопировать текст. Скопируйте вручную (Ctrl+C).',
             pasteReplaceBlocked: 'Браузер заблокировал доступ к буферу обмена. Разрешите доступ или вставьте вручную: Ctrl+A, затем Ctrl+V.',
             // Module 6: ComfyUI Theme & Performance
             uxSettingsTitle: 'Оформление и ускорение (Enhanced UX)',
@@ -143,6 +147,10 @@
             pasteCursorTip: 'Paste at cursor — inserts the clipboard text where the caret is (or replaces the selected fragment) and keeps the rest of the text (Ctrl+Z undoes)',
             clearPrompt: 'Clear prompt',
             clearPromptTip: 'Clear field (Ctrl+Z to undo)',
+            copyPrompt: 'Copy prompt',
+            copyPromptTip: 'Copy prompt — copies the whole text of this field to the clipboard',
+            copyPromptEmpty: 'The field is empty — nothing to copy.',
+            copyPromptFail: 'Could not copy the text. Copy it manually (Ctrl+C).',
             pasteReplaceBlocked: 'The browser blocked clipboard access. Allow it, or paste manually: Ctrl+A, then Ctrl+V.',
             // Module 6: ComfyUI Theme & Performance
             uxSettingsTitle: 'Theme & Performance (Enhanced UX)',

@@ -2520,6 +2520,19 @@ html.esux-comfy-theme .esux-hlp {
     outline: none;
 }
 .esux-paste-cursor:active { background: rgba(76, 156, 236, 0.42); }
+.esux-paste-copy {
+    border: 1px solid rgba(72, 178, 156, 0.36);
+    background: rgba(38, 140, 122, 0.18);
+    color: #7fd6c2;
+}
+.esux-paste-copy:hover,
+.esux-paste-copy:focus-visible {
+    background: rgba(46, 158, 138, 0.32);
+    border-color: rgba(100, 204, 182, 0.58);
+    color: #a6ead9;
+    outline: none;
+}
+.esux-paste-copy:active { background: rgba(52, 168, 146, 0.40); }
 .esux-paste-clear {
     border: 1px solid rgba(160, 170, 188, 0.30);
     background: rgba(130, 140, 158, 0.16);
@@ -2553,12 +2566,12 @@ html.esux-comfy-theme .esux-hlp {
     color: #f6cd7c;
 }
 
-/* Comfortable default height for empty prompt boxes so the 3-part paste rail stays readable.
+/* Comfortable default height for empty prompt boxes so the 4-part paste rail stays readable.
    min-height wins over SwarmUI's inline auto-resize height (dynamicSizeTextBox min ~20px),
    while longer text still grows the boxes through the inline height as before. */
 #alt_prompt_textbox {
-    min-height: 74px;
+    min-height: 92px;
 }
 #alt_negativeprompt_textbox {
-    min-height: 68px;
+    min-height: 92px;
 }
