@@ -808,4 +808,228 @@
             mountPromptButton();
         });
     });
+
+    // ------------------------------------------------------------------
+    // Prompt paste rails: slim vertical dual control tucked along the left
+    // inner edge of #alt_prompt_textbox and #alt_negativeprompt_textbox.
+    //   Top half (crimson):     Paste & Replace  — replaces the whole field.
+    //   Bottom half (slate-blue): Paste at Cursor — inserts at the caret/selection.
+    // Both keep Ctrl+Z undo (execCommand 'insertText') and guard empty clipboard.
+    // Height/position follow the textarea's rendered box (ResizeObserver).
+    // ------------------------------------------------------------------
+    const PASTE_RAIL_ICON = '<svg class="esux-paste-rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10.5h7"/><path d="M13.3 8.3l2.2 2.2-2.2 2.2"/><path d="M15.5 16.5h-7"/><path d="M10.7 14.3l-2.2 2.2 2.2 2.2"/></svg>';
+    const PASTE_CURSOR_ICON = '<svg class="esux-paste-rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="12" height="17" rx="2"/><path d="M7.5 4V2.8h5V4"/><path d="M7 9h6"/><path d="M7 12.5h4"/><path d="M19.5 8v11"/><path d="M17.5 8h4"/><path d="M17.5 19h4"/><path d="M12.5 16h4"/><path d="M14.8 14.2l-2.2 1.8 2.2 1.8"/></svg>';
+    const PASTE_RAIL_CHECK = '<svg class="esux-paste-rail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const pasteRails = [];
+    const lastSel = new WeakMap();
+
+    // Last caret/selection per textarea. hasCaret stays false until the user actually
+    // placed the cursor / selection there; until then Paste-at-Cursor appends at the end.
+    function rememberSel(el, userPlaced = true) {
+        try {
+            if (typeof el.selectionStart !== 'number') return;
+            const prev = lastSel.get(el);
+            lastSel.set(el, { start: el.selectionStart, end: el.selectionEnd, dir: el.selectionDirection || 'none', hasCaret: userPlaced || !!(prev && prev.hasCaret) });
+        } catch { /* ignore */ }
+    }
+
+    function caretForInsert(el, captured) {
+        const len = el.value.length;
+        const endSel = { start: len, end: len, dir: 'none' };
+        if (captured && captured.hasCaret !== false && typeof captured.start === 'number') return captured;
+        const last = lastSel.get(el);
+        if (last && last.hasCaret) return last;
+        return endSel;
+    }
+
+    function pasteRailLabel(rail) {
+        const top = rail.querySelector('.esux-paste-replace');
+        const bot = rail.querySelector('.esux-paste-cursor');
+        if (top) { top.title = UX.t('pasteReplaceTip'); top.setAttribute('aria-label', UX.t('pasteReplace')); }
+        if (bot) { bot.title = UX.t('pasteCursorTip'); bot.setAttribute('aria-label', UX.t('pasteCursor')); }
+    }
+
+    function flashPasteRail(btn, cls, icon) {
+        btn.classList.remove('esux-paste-done', 'esux-paste-warn');
+        void btn.offsetWidth;
+        btn.classList.add(cls);
+        const ico = btn.querySelector('.esux-paste-rail-ico-wrap');
+        if (cls === 'esux-paste-done' && ico) ico.innerHTML = PASTE_RAIL_CHECK;
+        clearTimeout(btn._esuxFlashTimer);
+        btn._esuxFlashTimer = setTimeout(() => {
+            btn.classList.remove('esux-paste-done', 'esux-paste-warn');
+            if (ico) ico.innerHTML = icon;
+        }, 1100);
+    }
+
+    function normNL(s) { return String(s).replace(/\r\n?/g, '\n'); }
+
+    function focusQuiet(el) { try { el.focus({ preventScroll: true }); } catch { try { el.focus(); } catch { /* ignore */ } } }
+
+    function notifyPromptChanged(el) {
+        UX.fireNativeInputChange(el);
+        if (typeof el.oninput === 'function') { try { el.oninput(new Event('input')); } catch { /* ignore */ } }
+    }
+
+    function replaceTextUndoable(el, text) {
+        focusQuiet(el);
+        try { el.setSelectionRange(0, el.value.length); } catch { try { el.select(); } catch { /* ignore */ } }
+        let ok = false;
+        try { ok = document.execCommand('insertText', false, text); } catch { ok = false; }
+        // execCommand keeps the browser undo history (Ctrl+Z restores the old text).
+        if (!ok || normNL(el.value) !== normNL(text)) el.value = text;
+        notifyPromptChanged(el);
+        focusQuiet(el);
+        try { el.setSelectionRange(el.value.length, el.value.length); el.scrollTop = el.scrollHeight; } catch { /* ignore */ }
+        rememberSel(el, true);
+    }
+
+    function insertTextUndoable(el, text, sel) {
+        const len = el.value.length;
+        let start = sel && typeof sel.start === 'number' ? sel.start : len;
+        let end = sel && typeof sel.end === 'number' ? sel.end : start;
+        start = Math.max(0, Math.min(start, len));
+        end = Math.max(start, Math.min(end, len));
+        const expected = el.value.slice(0, start) + text + el.value.slice(end);
+        focusQuiet(el);
+        try { el.setSelectionRange(start, end); } catch { /* ignore */ }
+        let ok = false;
+        try { ok = document.execCommand('insertText', false, text); } catch { ok = false; }
+        if (!ok || normNL(el.value) !== normNL(expected)) {
+            el.value = expected;
+        }
+        notifyPromptChanged(el);
+        focusQuiet(el);
+        const caret = Math.min(start + text.length, el.value.length);
+        try { el.setSelectionRange(caret, caret); } catch { /* ignore */ }
+        rememberSel(el, true);
+        return { start, end, caret };
+    }
+
+    async function readClipboardText(btn, el, icon) {
+        let text;
+        try {
+            if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') throw new Error('clipboard unavailable');
+            text = await navigator.clipboard.readText();
+        } catch {
+            UX.toast(UX.t('pasteReplaceBlocked'), true);
+            flashPasteRail(btn, 'esux-paste-warn', icon);
+            return null;
+        }
+        if (text == null || !String(text).trim()) {
+            UX.toast(UX.t('pasteReplaceEmpty'), true);
+            flashPasteRail(btn, 'esux-paste-warn', icon);
+            focusQuiet(el);
+            return null;
+        }
+        return String(text);
+    }
+
+    async function pasteReplaceInto(el, btn) {
+        if (!el) return;
+        const text = await readClipboardText(btn, el, PASTE_RAIL_ICON);
+        if (text == null) return;
+        replaceTextUndoable(el, text);
+        flashPasteRail(btn, 'esux-paste-done', PASTE_RAIL_ICON);
+    }
+
+    async function pasteAtCursorInto(el, btn, sel) {
+        if (!el) return;
+        const text = await readClipboardText(btn, el, PASTE_CURSOR_ICON);
+        if (text == null) {
+            // restore caret after the notice
+            if (sel) { focusQuiet(el); try { el.setSelectionRange(sel.start, sel.end, sel.dir); } catch { /* ignore */ } }
+            return;
+        }
+        insertTextUndoable(el, text, sel);
+        flashPasteRail(btn, 'esux-paste-done', PASTE_CURSOR_ICON);
+    }
+
+    function positionPasteRails() {
+        for (const { rail, el } of pasteRails) {
+            const host = rail.offsetParent || rail.parentElement;
+            if (!host) continue;
+            const hidden = el.offsetWidth === 0 || el.offsetHeight === 0 || getComputedStyle(el).visibility === 'hidden';
+            rail.style.display = hidden ? 'none' : '';
+            if (hidden) continue;
+            const hr = host.getBoundingClientRect();
+            const er = el.getBoundingClientRect();
+            const sx = host.scrollLeft || 0, sy = host.scrollTop || 0;
+            const inset = 4;
+            const borderBottom = Math.max(0, el.offsetHeight - el.clientTop - el.clientHeight);
+            const h = Math.max(12, er.height - el.clientTop - borderBottom - inset * 2);
+            rail.style.left = (er.left - hr.left + sx + inset + el.clientLeft) + 'px';
+            rail.style.top = (er.top - hr.top + sy + inset + el.clientTop) + 'px';
+            rail.style.height = h + 'px';
+            rail.classList.toggle('esux-paste-rail-short', er.height < 44 || h < 40);
+            rail.classList.toggle('esux-paste-rail-tiny', h < 26);
+        }
+    }
+
+    function mountPasteRails() {
+        const boxes = [
+            ['alt_prompt_textbox', 'esux-paste-rail-pos'],
+            ['alt_negativeprompt_textbox', 'esux-paste-rail-neg']
+        ];
+        for (const [id, cls] of boxes) {
+            const el = document.getElementById(id);
+            if (!el || el.dataset.esuxPasteRail === '1') continue;
+            const host = el.parentElement;
+            if (!host) continue;
+            el.dataset.esuxPasteRail = '1';
+            if (getComputedStyle(host).position === 'static') host.classList.add('esux-paste-rail-host');
+            el.classList.add('esux-paste-rail-target');
+            for (const evName of ['keyup', 'mouseup', 'select', 'input', 'focus', 'click']) el.addEventListener(evName, () => rememberSel(el, true));
+            document.addEventListener('selectionchange', () => { if (document.activeElement === el) rememberSel(el, true); });
+
+            const rail = document.createElement('div');
+            rail.className = 'esux-paste-rail ' + cls;
+            rail.innerHTML =
+                '<button type="button" class="esux-paste-half esux-paste-replace"><span class="esux-paste-rail-ico-wrap">' + PASTE_RAIL_ICON + '</span></button>' +
+                '<button type="button" class="esux-paste-half esux-paste-cursor"><span class="esux-paste-rail-ico-wrap">' + PASTE_CURSOR_ICON + '</span></button>';
+            pasteRailLabel(rail);
+            const top = rail.querySelector('.esux-paste-replace');
+            const bot = rail.querySelector('.esux-paste-cursor');
+            // mousedown preventDefault keeps focus + caret inside the textarea.
+            let captured = null;
+            for (const b of [top, bot]) {
+                b.addEventListener('mousedown', e => {
+                    e.preventDefault();
+                    if (document.activeElement === el) rememberSel(el, true);
+                    captured = caretForInsert(el, null);
+                });
+                b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
+            }
+            top.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); pasteReplaceInto(el, top); });
+            bot.addEventListener('click', e => {
+                e.preventDefault(); e.stopPropagation();
+                const sel = captured || caretForInsert(el, null);
+                captured = null;
+                pasteAtCursorInto(el, bot, sel);
+            });
+            host.appendChild(rail);
+            pasteRails.push({ rail, el });
+            if (typeof ResizeObserver === 'function') {
+                const ro = new ResizeObserver(() => positionPasteRails());
+                ro.observe(el);
+                ro.observe(host);
+            }
+        }
+        positionPasteRails();
+    }
+
+    UX.onReady(() => {
+        mountPasteRails();
+        setInterval(mountPasteRails, 4000);
+        window.addEventListener('resize', positionPasteRails, { passive: true });
+        window.addEventListener('scroll', positionPasteRails, { passive: true, capture: true });
+        for (const evName of ['input', 'change']) document.addEventListener(evName, e => {
+            if (e.target && (e.target.id === 'alt_prompt_textbox' || e.target.id === 'alt_negativeprompt_textbox')) requestAnimationFrame(positionPasteRails);
+        }, true);
+        UX.onConfigChange(() => {
+            for (const { rail } of pasteRails) pasteRailLabel(rail);
+            positionPasteRails();
+        });
+    });
+
 })();
