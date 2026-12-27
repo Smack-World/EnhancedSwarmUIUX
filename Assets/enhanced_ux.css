@@ -2279,48 +2279,82 @@ html.eux-split-active #alt_prompt_region .esux-mq-btn-main {
     color: #7cc4fa !important;
 }
 
-/* v2.5.5-mq-custom-pair: inline custom sampler+scheduler picker in Model Chain */
+/* v2.5.5-mq-custom-pair: inline custom sampler+scheduler picker & compact auto-match bar in Model Chain */
+.esux-mq-picker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+}
+.esux-mq-auto-tpl {
+    flex: 1 1 110px;
+    min-width: 0;
+    font-size: 0.76rem;
+    padding: 2px 6px;
+    height: 24px;
+    background: #14171d;
+    color: #e2e8f0;
+    border: 1px solid #2a2f3a;
+    border-radius: 5px;
+}
+.esux-mq-auto {
+    flex: 0 0 auto;
+    padding: 2px 9px !important;
+    font-size: 0.78rem !important;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+.esux-mq-auto.esux-mq-auto-ok {
+    border-color: rgba(124, 196, 250, 0.7) !important;
+    color: #93c5fd !important;
+}
+.esux-mq-notice {
+    font-size: 0.74rem;
+    line-height: 1.3;
+    color: #cbd5e1;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    border-radius: 5px;
+    padding: 4px 7px;
+    margin: 0 0 6px;
+}
+.esux-mq-row.esux-mq-row-missing {
+    background: rgba(245, 158, 11, 0.09);
+    box-shadow: inset 2px 0 0 rgba(245, 158, 11, 0.65);
+}
+.esux-mq-edit-pair {
+    color: #94a3b8;
+}
+.esux-mq-edit-pair:hover {
+    color: #e2e8f0;
+}
 .esux-mq-custom-pair {
     display: flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 6px 5px 28px;
-    margin-bottom: 3px;
+    padding: 4px 6px 5px 24px;
+    margin: 1px 0 4px;
     background: #14171d;
+    border: 1px solid #262b36;
     border-radius: 5px;
 }
 .esux-mq-custom-pair .esux-sc-row-sel {
     max-width: none;
+}
+.esux-mq-cp-save {
+    flex: 0 0 auto;
+    padding: 1px 8px !important;
+    font-size: 0.74rem !important;
+    height: 22px;
+    line-height: 18px;
+    white-space: nowrap;
 }
 
 .esux-sc-row.esux-sc-row-new {
     background: rgba(96, 165, 250, 0.14);
     border: 1px solid rgba(96, 165, 250, 0.45);
     box-shadow: inset 3px 0 0 rgba(96, 165, 250, 0.85);
-}
-
-.esux-mq-bulk {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin: 2px 0 6px;
-}
-.esux-mq-bulk-sel {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-size: 0.78rem;
-    padding: 3px 6px;
-    background: #14171d;
-    color: #e2e8f0;
-    border: 1px solid #2a2f3a;
-    border-radius: 5px;
-}
-.esux-mq-bulk-apply,
-.esux-mq-bulk-auto {
-    flex: 0 0 auto;
-    padding: 3px 8px !important;
-    font-size: 0.76rem !important;
-    white-space: nowrap;
 }
 
 /* ==========================================================================

@@ -40,13 +40,16 @@
         noMatch: { en: 'No models found', ru: 'Модели не найдены' },
         empty: { en: 'Queue is empty. Press “+ Add model”.', ru: 'Список пуст. Нажмите «+ Добавить модель».' },
         keep: { en: 'Keep settings', ru: 'Не менять настройки' },
-        bulkApply: { en: 'Apply all', ru: 'Ко всем' },
-        bulkApplyTip: { en: 'Apply selected pair or template to every model in the list', ru: 'Применить выбранную связку или шаблон ко всем моделям в списке' },
-        bulkAuto: { en: 'Auto', ru: 'Авто' },
-        bulkAutoTip: { en: 'Auto-assign matching Sampler Chain template to each model by its name', ru: 'Автоматически подобрать шаблон связок для каждой модели по её названию' },
-        bulkApplied: { en: 'Applied to all models ({n})', ru: 'Применено ко всем моделям ({n})' },
-        bulkAutoDone: { en: 'Auto-assigned templates to {n} models', ru: 'Автоматически подобраны шаблоны для {n} моделей' },
-        bulkEmpty: { en: 'Add models to the list first', ru: 'Сначала добавьте модели в список' },
+        autoPairs: { en: 'Auto-match pairs', ru: 'Автоподбор связок' },
+        autoPairsTip: { en: 'Auto-match Sampler + Scheduler pairs for the models in the list', ru: 'Автоматически подобрать связки Sampler + Scheduler для моделей в списке' },
+        autoTplNone: { en: 'Auto (no template)', ru: 'Авто (без шаблона)' },
+        autoTplTip: { en: 'Optional Sampler Chain template to distribute across models', ru: 'Шаблон Sampler Chain для распределения связок по моделям' },
+        autoDone: { en: 'Assigned pairs to {n} models', ru: 'Подобраны связки для {n} моделей' },
+        autoShortfall: { en: 'Template “{name}” has {have} pairs for {total} models — set the remaining {missing} manually', ru: 'В шаблоне «{name}» {have} связок на {total} моделей — задайте оставшиеся {missing} вручную' },
+        autoEmpty: { en: 'Add models to the list first', ru: 'Сначала добавьте модели в список' },
+        customOption: { en: '✎ Set custom…', ru: '✎ Задать свою…' },
+        customSave: { en: 'Save', ru: 'Сохранить' },
+        customEditTip: { en: 'Edit Sampler & Scheduler', ru: 'Изменить Sampler и Scheduler' },
         start: { en: 'Start', ru: 'Запустить' },
         cont: { en: 'Continue (from {n}/{m})', ru: 'Продолжить (с {n}/{m})' },
         restart: { en: 'Run again', ru: 'Запустить снова' },
@@ -121,10 +124,10 @@
     function loadList() {
         try {
             const raw = JSON.parse(lsGet(KEY_LIST) || '[]');
-            if (Array.isArray(raw)) state.items = raw.filter(x => x && typeof x.model === 'string').map(x => ({ model: x.model, preset: typeof x.preset === 'string' ? x.preset : '', done: false, queued: false, batchId: null }));
+            if (Array.isArray(raw)) state.items = raw.filter(x => x && typeof x.model === 'string').map(x => ({ model: x.model, preset: typeof x.preset === 'string' ? x.preset : '', custom: !!x.custom, done: false, queued: false, batchId: null }));
         } catch { state.items = []; }
     }
-    function saveList() { lsSet(KEY_LIST, JSON.stringify(state.items.map(x => ({ model: x.model, preset: x.preset || '' })))); }
+    function saveList() { lsSet(KEY_LIST, JSON.stringify(state.items.map(x => ({ model: x.model, preset: x.preset || '', ...(x.custom ? { custom: true } : {}) })))); }
 
     function loadTemplates() {
         try { const t = JSON.parse(lsGet(KEY_TEMPLATES) || '[]'); return Array.isArray(t) ? t.filter(x => x && x.name && Array.isArray(x.items)) : []; }
@@ -721,12 +724,10 @@
             '<div class="esux-mq-hint"></div>' +
             '<div class="esux-mq-picker">' +
                 '<button type="button" class="basic-button esux-mq-add"><span class="esux-mq-add-plus">+</span> <span class="esux-mq-add-lbl"></span></button>' +
+                '<select class="esux-mq-auto-tpl"></select>' +
+                '<button type="button" class="basic-button esux-mq-auto"></button>' +
             '</div>' +
-            '<div class="esux-mq-bulk">' +
-                '<select class="esux-mq-bulk-sel"></select>' +
-                '<button type="button" class="basic-button esux-mq-bulk-apply"></button>' +
-                '<button type="button" class="basic-button esux-mq-bulk-auto"></button>' +
-            '</div>' +
+            '<div class="esux-mq-notice" hidden></div>' +
             '<div class="esux-mq-list"></div>' +
             '<div class="esux-mq-actions">' +
                 '<button type="button" class="basic-button esux-mq-start esux-mq-play"></button>' +
@@ -748,66 +749,324 @@
         pop.querySelector('.esux-mq-refiner').addEventListener('change', e => {
             try { localStorage.setItem('esux_sampler_refiner_sync', e.target.checked ? '1' : '0'); } catch {}
         });
-        function autoMatchTemplate(modelName, tpls) {
-            if (!tpls || !tpls.length) return '';
-            const low = String(modelName || '').toLowerCase();
-            const byId = id => tpls.find(t => t && t.id === id);
-            for (const t of tpls) {
-                if (t && !t.builtin && t.name) {
-                    const tokens = String(t.name).toLowerCase().split(/[^a-z0-9а-яё]+/).filter(w => w.length >= 3);
-                    if (tokens.some(w => low.includes(w))) return SC_PREFIX + t.id;
+        const FALLBACK_SAMPLERS = ['euler', 'euler_ancestral', 'dpmpp_2m', 'dpmpp_2m_sde', 'dpmpp_3m_sde', 'dpmpp_sde_gpu', 'heun', 'heunpp2', 'exp_heun_2_x0', 'res_multistep', 'er_sde', 'uni_pc', 'deis', 'lcm'];
+        const FALLBACK_SCHEDULERS = ['normal', 'simple', 'beta', 'karras', 'sgm_uniform', 'exponential', 'ddim_uniform', 'kl_optimal', 'linear_quadratic'];
+        const BUILTIN_FALLBACK_PAIRS = [
+            { sampler: 'euler', scheduler: 'beta' },
+            { sampler: 'euler', scheduler: 'simple' },
+            { sampler: 'dpmpp_2m_sde', scheduler: 'karras' },
+            { sampler: 'dpmpp_2m', scheduler: 'karras' },
+            { sampler: 'euler_ancestral', scheduler: 'normal' },
+            { sampler: 'res_multistep', scheduler: 'karras' },
+            { sampler: 'heunpp2', scheduler: 'simple' },
+            { sampler: 'er_sde', scheduler: 'beta' }
+        ];
+
+        function readSwarmPresets() {
+            const list = [];
+            try { if (typeof allPresets !== 'undefined' && Array.isArray(allPresets)) list.push(...allPresets); } catch {}
+            try { if (!list.length && typeof allPresetsUnsorted !== 'undefined' && Array.isArray(allPresetsUnsorted)) list.push(...allPresetsUnsorted); } catch {}
+            if (!list.length && Array.isArray(window.allPresets)) list.push(...window.allPresets);
+            if (!list.length && Array.isArray(window.allPresetsUnsorted)) list.push(...window.allPresetsUnsorted);
+            const out = [];
+            const seen = new Set();
+            for (const raw of list) {
+                const p = raw && raw.data ? raw.data : raw;
+                if (!p || !p.title || seen.has(p.title)) continue;
+                seen.add(p.title);
+                out.push(p);
+            }
+            return out;
+        }
+
+        function presetPairFromMap(pm) {
+            if (!pm || typeof pm !== 'object') return null;
+            const map = {};
+            for (const [k, v] of Object.entries(pm)) map[String(k).toLowerCase()] = v;
+            const s = String(map.sampler || map.comfysampler || '').trim();
+            const c = String(map.scheduler || map.comfyscheduler || '').trim();
+            if (!s && !c) return null;
+            const defS = ((document.getElementById('input_sampler') || {}).value || 'euler').trim();
+            const defC = ((document.getElementById('input_scheduler') || {}).value || 'normal').trim();
+            return { sampler: s || defS, scheduler: c || defC };
+        }
+
+        function tokenizeName(s) {
+            return String(s || '').toLowerCase().replace(/\.safetensors$/i, '').split(/[^a-z0-9а-яё]+/).filter(w => w.length >= 2);
+        }
+
+        function matchSwarmPreset(modelName, presets) {
+            if (!presets || !presets.length) return null;
+            const fullLow = String(modelName || '').toLowerCase().replace(/\\/g, '/').replace(/\.safetensors$/i, '');
+            const baseLow = fullLow.split('/').pop() || fullLow;
+            const modelTokens = new Set(tokenizeName(baseLow));
+
+            // 1a) Explicit SwarmUI presetModelLinker link
+            try {
+                const linker = (typeof presetModelLinker !== 'undefined' && presetModelLinker) || window.presetModelLinker;
+                if (linker && typeof linker.getLinks === 'function') {
+                    const links = linker.getLinks('Stable-Diffusion', modelName) || [];
+                    for (const title of links) {
+                        const hit = presets.find(p => p.title === title);
+                        const pair = hit && presetPairFromMap(hit.param_map);
+                        if (pair) return pair;
+                    }
+                }
+            } catch {}
+
+            // 1b) Direct param_map.model match
+            for (const p of presets) {
+                const pair = presetPairFromMap(p.param_map);
+                if (!pair) continue;
+                const pmModel = String((p.param_map && p.param_map.model) || '').toLowerCase().replace(/\\/g, '/').replace(/\.safetensors$/i, '');
+                if (!pmModel) continue;
+                const pmBase = pmModel.split('/').pop() || pmModel;
+                if (pmModel === fullLow || pmBase === baseLow) return pair;
+            }
+
+            // 1c) Strong title token match (e.g. preset "KREA 2 Turbo" -> model "krea2_turbo")
+            let best = null, bestScore = 0;
+            for (const p of presets) {
+                const pair = presetPairFromMap(p.param_map);
+                if (!pair) continue;
+                const pTitle = String(p.title || '').toLowerCase().replace(/\\/g, '/').split('/').pop() || '';
+                const pTokens = tokenizeName(pTitle).filter(w => !/^(v?\d+)$/.test(w));
+                if (!pTokens.length) continue;
+                let hits = 0;
+                for (const tk of pTokens) {
+                    if (modelTokens.has(tk) || baseLow.includes(tk)) hits++;
+                }
+                const allMatch = hits === pTokens.length;
+                if ((allMatch && pTokens.length >= 1) || hits >= 2) {
+                    const score = hits * 10 + (allMatch ? 5 : 0);
+                    if (score > bestScore) { bestScore = score; best = pair; }
                 }
             }
+            return best;
+        }
+
+        function matchSamplerChainTemplate(modelName, tpls) {
+            if (!tpls || !tpls.length) return null;
+            const fullLow = String(modelName || '').toLowerCase().replace(/\\/g, '/');
+            const baseLow = fullLow.split('/').pop() || fullLow;
+            const byId = id => tpls.find(t => t && t.id === id && Array.isArray(t.pairs) && t.pairs.length);
+
+            // Priority 2: User custom templates in Sampler Chain
+            let bestUser = null, bestScore = 0;
+            for (const t of tpls) {
+                if (!t || t.builtin || !t.name || !Array.isArray(t.pairs) || !t.pairs.length) continue;
+                const tokens = tokenizeName(t.name).filter(w => w.length >= 3);
+                if (!tokens.length) continue;
+                let hits = 0;
+                for (const w of tokens) { if (baseLow.includes(w) || fullLow.includes(w)) hits++; }
+                if (hits > bestScore) { bestScore = hits; bestUser = t; }
+            }
+            if (bestUser) return bestUser;
+
+            // Priority 3: Built-in architecture rules
             const rules = [
-                [/\b(turbo|lightning|lcm|hyper|schnell|4step|8step|dmd2)\b/, 'turbo_fast'],
                 [/(krea|flow)/, 'krea2_flow_top'],
                 [/(flux|qwen|z[-_]?image|sd3|hidream|chroma|lumina)/, 'flux_qwen_zimage'],
+                [/(turbo|lightning|lcm|hyper|schnell|4step|8step|dmd2)/, 'turbo_fast'],
                 [/(anime|anim|illustrious|pony|noob|waifu|toon|cartoon|hentai|manga)/, 'anime_illustration'],
-                [/(fantasy|paint|surreal|stylized|artistic|art)/, 'unusual_art'],
-                [/(real|photo|portrait|juggernaut|epic|cyberreal|sdxl|xl)/, 'realism_classic']
+                [/(fantasy|paint|surreal|stylized|artistic)/, 'unusual_art'],
+                [/(real|photo|portrait|juggernaut|epic|cyberreal|sdxl|\bxl\b|_xl|xl_)/, 'realism_classic']
             ];
             for (const [re, id] of rules) {
-                if (re.test(low) && byId(id)) return SC_PREFIX + id;
+                if ((re.test(baseLow) || re.test(fullLow)) && byId(id)) return byId(id);
             }
-            const fallback = byId('realism_classic') || tpls[0];
-            return fallback ? (SC_PREFIX + fallback.id) : '';
+            return null;
         }
-        pop.querySelector('.esux-mq-bulk-sel').addEventListener('change', e => {
-            state.bulkVal = e.target.value;
-        });
-        pop.querySelector('.esux-mq-bulk-apply').addEventListener('click', () => {
-            if (!state.items.length) { toast(plain('bulkEmpty'), true); return; }
-            const sel = pop.querySelector('.esux-mq-bulk-sel');
-            const val = sel ? sel.value : '';
-            state.bulkVal = val;
-            for (const it of state.items) {
-                it.preset = val;
-                it.done = false;
-                it.queued = false;
-                it.batchId = null;
-            }
-            saveQueue();
-            renderAll();
-            toast(plain('bulkApplied', { n: state.items.length }), false);
-        });
-        pop.querySelector('.esux-mq-bulk-auto').addEventListener('click', () => {
-            if (!state.items.length) { toast(plain('bulkEmpty'), true); return; }
-            const sc = window.SwarmEnhancedUXSamplerChain;
-            const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
-            let count = 0;
-            for (const it of state.items) {
-                const matched = autoMatchTemplate(it.name, tpls);
-                if (matched) {
-                    it.preset = matched;
-                    it.done = false;
-                    it.queued = false;
-                    it.batchId = null;
-                    count++;
+
+        function allAvailablePairs(tpls) {
+            const seen = new Set();
+            const out = [];
+            for (const t of (tpls || [])) {
+                if (!t || !Array.isArray(t.pairs)) continue;
+                for (const p of t.pairs) {
+                    if (!p || !p.sampler || !p.scheduler) continue;
+                    const k = p.sampler + '::' + p.scheduler;
+                    if (seen.has(k)) continue;
+                    seen.add(k);
+                    out.push({ sampler: p.sampler, scheduler: p.scheduler });
                 }
             }
-            saveQueue();
+            return out.length ? out : BUILTIN_FALLBACK_PAIRS.slice();
+        }
+
+        function shuffledCopy(arr) {
+            const a = arr.slice();
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function assignSinglePair(it, p) {
+            it.preset = PAIR_PREFIX + p.sampler + '::' + p.scheduler;
+            it.custom = false;
+            it._customOpen = false;
+            it._missingPair = false;
+            it.subs = null;
+            it.pairSnap = null;
+            it.done = false;
+            it.queued = false;
+            it.batchId = null;
+        }
+
+        function flashAutoBtn() {
+            const btn = pop.querySelector('.esux-mq-auto');
+            if (!btn) return;
+            btn.classList.add('esux-mq-auto-ok');
+            clearTimeout(state._autoFlashTimer);
+            state._autoFlashTimer = setTimeout(() => { btn.classList.remove('esux-mq-auto-ok'); }, 1200);
+        }
+
+        pop.querySelector('.esux-mq-auto-tpl').addEventListener('change', e => {
+            state.autoTplId = e.target.value || '';
+            state._lastAutoSig = '';
+        });
+
+        pop.querySelector('.esux-mq-auto').addEventListener('click', () => {
+            if (!state.items.length) { toast(plain('autoEmpty'), true); return; }
+            const sc = window.SwarmEnhancedUXSamplerChain;
+            const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
+            const chosenId = (pop.querySelector('.esux-mq-auto-tpl') || {}).value || '';
+            state.autoTplId = chosenId;
+            state.notice = '';
+
+            // Mode 1: Specific Sampler Chain template selected -> distribute its pairs in order
+            if (chosenId) {
+                const tpl = tpls.find(t => t && t.id === chosenId);
+                const pairs = tpl && Array.isArray(tpl.pairs) ? tpl.pairs : [];
+                let filled = 0;
+                state.items.forEach((it, idx) => {
+                    if (idx < pairs.length) {
+                        assignSinglePair(it, pairs[idx]);
+                        filled++;
+                    } else {
+                        it.preset = '';
+                        it.custom = false;
+                        it._customOpen = false;
+                        it._missingPair = true;
+                        it.subs = null;
+                        it.pairSnap = null;
+                        it.done = false;
+                        it.queued = false;
+                        it.batchId = null;
+                    }
+                });
+                const missing = state.items.length - filled;
+                if (missing > 0 && tpl) {
+                    const nm = (lang() !== 'ru' && tpl.nameen) ? tpl.nameen : tpl.name;
+                    state.notice = plain('autoShortfall', { name: nm, have: pairs.length, total: state.items.length, missing });
+                }
+                state._lastAutoSig = '';
+                saveList();
+                renderAll();
+                flashAutoBtn();
+                toast(plain('autoDone', { n: filled }), false);
+                return;
+            }
+
+            // Mode 2: Auto (no template)
+            const pool = allAvailablePairs(tpls);
+            const sig = state.items.map(x => x.model).join('|');
+            const allAlreadyHavePair = state.items.every(x => !!x.preset);
+            const isRepeatClick = allAlreadyHavePair && state._lastAutoSig === sig;
+
+            if (isRepeatClick) {
+                // Clicking again shuffles pairs from available Sampler Chain pool without immediate repeats
+                let bag = shuffledCopy(pool);
+                let prevKey = '';
+                for (const it of state.items) {
+                    if (!bag.length) bag = shuffledCopy(pool);
+                    if (bag.length > 1 && (bag[0].sampler + '::' + bag[0].scheduler) === prevKey) {
+                        bag.push(bag.shift());
+                    }
+                    const p = bag.shift();
+                    prevKey = p.sampler + '::' + p.scheduler;
+                    assignSinglePair(it, p);
+                }
+                saveList();
+                renderAll();
+                flashAutoBtn();
+                toast(plain('autoDone', { n: state.items.length }), false);
+                return;
+            }
+
+            const presets = readSwarmPresets();
+            const tplGroups = new Map(); // tplId -> { tpl, items: [] }
+            const unmatched = [];
+            let filled = 0;
+
+            for (const it of state.items) {
+                it._missingPair = false;
+                // Priority 1: SwarmUI native saved Presets
+                const presetPair = matchSwarmPreset(it.model, presets);
+                if (presetPair) {
+                    assignSinglePair(it, presetPair);
+                    filled++;
+                    continue;
+                }
+                // Priority 2 & 3: User custom Sampler Chain template -> Built-in architecture template
+                const tpl = matchSamplerChainTemplate(it.model, tpls);
+                if (tpl && Array.isArray(tpl.pairs) && tpl.pairs.length) {
+                    if (!tplGroups.has(tpl.id)) tplGroups.set(tpl.id, { tpl, items: [] });
+                    tplGroups.get(tpl.id).items.push(it);
+                } else {
+                    unmatched.push(it);
+                }
+            }
+
+            const notices = [];
+            for (const { tpl, items } of tplGroups.values()) {
+                const pairs = tpl.pairs;
+                items.forEach((it, idx) => {
+                    if (idx < pairs.length) {
+                        assignSinglePair(it, pairs[idx]);
+                        filled++;
+                    } else {
+                        it.preset = '';
+                        it.custom = false;
+                        it._customOpen = false;
+                        it._missingPair = true;
+                        it.subs = null;
+                        it.pairSnap = null;
+                        it.done = false;
+                        it.queued = false;
+                        it.batchId = null;
+                    }
+                });
+                if (items.length > pairs.length) {
+                    const nm = (lang() !== 'ru' && tpl.nameen) ? tpl.nameen : tpl.name;
+                    notices.push(plain('autoShortfall', { name: nm, have: pairs.length, total: items.length, missing: items.length - pairs.length }));
+                }
+            }
+
+            // Unmatched models -> random non-repeating pairs from available Sampler Chain pairs
+            if (unmatched.length) {
+                let bag = shuffledCopy(pool);
+                let prevKey = '';
+                for (const it of unmatched) {
+                    if (!bag.length) bag = shuffledCopy(pool);
+                    if (bag.length > 1 && (bag[0].sampler + '::' + bag[0].scheduler) === prevKey) {
+                        bag.push(bag.shift());
+                    }
+                    const p = bag.shift();
+                    prevKey = p.sampler + '::' + p.scheduler;
+                    assignSinglePair(it, p);
+                    filled++;
+                }
+            }
+
+            state.notice = notices.join(' · ');
+            state._lastAutoSig = sig;
+            saveList();
             renderAll();
-            toast(plain('bulkAutoDone', { n: count }), false);
+            flashAutoBtn();
+            toast(plain('autoDone', { n: filled }), false);
         });
         pop.querySelector('.esux-mq-active').addEventListener('change', e => {
             state.active = e.target.checked;
@@ -839,9 +1098,10 @@
             if (!name) return;
             const t = loadTemplates().find(x => x.name === name);
             if (!t) return;
-            state.items = t.items.filter(x => x && x.model).map(x => ({ model: cleanName(x.model), preset: x.preset || '', done: false, queued: false, batchId: null }));
+            state.items = t.items.filter(x => x && x.model).map(x => ({ model: cleanName(x.model), preset: x.preset || '', custom: !!x.custom, done: false, queued: false, batchId: null }));
             if (state.items.length) { state.active = true; deactivateSamplerChain(); }
             state.lastStatus = '';
+            state.notice = '';
             saveList();
             renderAll();
         });
@@ -850,7 +1110,7 @@
             const name = (window.prompt(plain('tplName'), '') || '').trim();
             if (!name) return;
             const tpls = loadTemplates().filter(x => x.name !== name);
-            tpls.push({ name, items: state.items.map(x => ({ model: x.model, preset: x.preset || '' })) });
+            tpls.push({ name, items: state.items.map(x => ({ model: x.model, preset: x.preset || '', ...(x.custom ? { custom: true } : {}) })) });
             saveTemplates(tpls);
             renderTemplates(name);
         });
@@ -1083,14 +1343,14 @@
     }
     function togglePopover() { if (state.open) closePopover(); else openPopover(); }
 
-    function presetOptions(selected) {
+    function presetOptions(selected, isCustom) {
         const isRu = lang() === 'ru';
         let html = '<option value="">' + esc(plain('keep')) + '</option>';
+        html += '<option value="__custom__">' + esc(plain('customOption')) + '</option>';
         try {
             const sc = window.SwarmEnhancedUXSamplerChain;
             const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
 
-            // 1) Individual Sampler + Scheduler pairs (1 generation per model) + Custom option
             const seenPairs = new Set();
             const pairList = [];
             for (const t of tpls) {
@@ -1100,26 +1360,28 @@
                     const k = p.sampler + '::' + p.scheduler;
                     if (seenPairs.has(k)) continue;
                     seenPairs.add(k);
-                    pairList.push({ val: PAIR_PREFIX + k, label: p.sampler + ' + ' + p.scheduler });
+                    pairList.push({ val: PAIR_PREFIX + k, label: p.sampler + ' + ' + p.scheduler, custom: false });
                 }
             }
-            // Keep currently selected custom pair visible if not already in templates
+            let selectedRendered = false;
             if (selected && selected.startsWith(PAIR_PREFIX)) {
                 const k = selected.slice(PAIR_PREFIX.length);
-                if (!seenPairs.has(k)) {
-                    const sep = k.indexOf('::');
-                    const lbl = sep > 0 ? (k.slice(0, sep) + ' + ' + k.slice(sep + 2)) : k;
-                    pairList.unshift({ val: selected, label: lbl });
+                const sep = k.indexOf('::');
+                const customLbl = sep > 0 ? (k.slice(0, sep) + ' / ' + k.slice(sep + 2)) : k;
+                if (isCustom || !seenPairs.has(k)) {
+                    html += '<option value="' + esc(selected) + '" selected>✎ ' + esc(customLbl) + '</option>';
+                    selectedRendered = true;
                 }
             }
-            html += '<optgroup label="' + esc(isRu ? 'Отдельная связка (1 кадр)' : 'Single pair (1 image)') + '">';
-            html += '<option value="__custom__">' + esc(isRu ? '✎ Текущая связка (изменить…)' : '✎ Current pair (edit…)') + '</option>';
-            for (const p of pairList) {
-                html += '<option value="' + esc(p.val) + '"' + (p.val === selected ? ' selected' : '') + '>⚡ ' + esc(p.label) + '</option>';
+            if (pairList.length) {
+                html += '<optgroup label="' + esc(isRu ? 'Готовые связки (1 кадр)' : 'Ready pairs (1 image)') + '">';
+                for (const p of pairList) {
+                    const selAttr = (!selectedRendered && p.val === selected) ? ' selected' : '';
+                    html += '<option value="' + esc(p.val) + '"' + selAttr + '>⚡ ' + esc(p.label) + '</option>';
+                }
+                html += '</optgroup>';
             }
-            html += '</optgroup>';
 
-            // 2) Full Sampler Chain templates (multi-image series per model)
             if (tpls.length) {
                 html += '<optgroup label="' + esc(isRu ? 'Шаблон связок (серия)' : 'Sampler Chain templates (series)') + '">';
                 for (const t of tpls) {
@@ -1163,14 +1425,16 @@
             const row = document.createElement('div');
             if (isPairGroup(it) && !it.done) syncRowFromSubs(it);
             const isQueued = !it.done && !!it.queued;
-            row.className = 'esux-mq-row' + (it.done ? ' esux-mq-done' : '') + (isQueued ? ' esux-mq-queued' : '');
+            row.className = 'esux-mq-row' + (it.done ? ' esux-mq-done' : '') + (isQueued ? ' esux-mq-queued' : '') + (it._missingPair ? ' esux-mq-row-missing' : '');
             const mark = it.done ? '✓' : (isQueued ? '⏳' : '○');
             const markTitle = plain(it.done ? 'done' : (isQueued ? 'queued' : 'pending')) + ' · ' + plain('toggleMark');
+            const hasSinglePair = !!parseSinglePair(it);
             row.innerHTML =
                 '<span class="esux-mq-num">' + (i + 1) + '.</span>' +
                 '<button type="button" class="esux-mq-mark" title="' + esc(markTitle) + '" aria-label="' + esc(plain('toggleMark')) + '">' + mark + '</button>' +
                 '<span class="esux-mq-name" title="' + esc(it.model) + '">' + esc(it.model) + '</span>' +
-                '<select class="esux-mq-preset" title="' + esc(plain('presetFor')) + '">' + presetOptions(it.preset) + '</select>' +
+                '<select class="esux-mq-preset" title="' + esc(plain('presetFor')) + '">' + presetOptions(it.preset, it.custom) + '</select>' +
+                (hasSinglePair ? '<button type="button" class="esux-mq-mini esux-mq-edit-pair" title="' + esc(plain('customEditTip')) + '">✎</button>' : '') +
                 '<button type="button" class="esux-mq-mini esux-mq-up" title="' + esc(plain('up')) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
                 '<button type="button" class="esux-mq-mini esux-mq-down" title="' + esc(plain('down')) + '"' + (i === state.items.length - 1 ? ' disabled' : '') + '>↓</button>' +
                 '<button type="button" class="esux-mq-mini esux-mq-remove" title="' + esc(plain('remove')) + '">×</button>';
@@ -1185,56 +1449,74 @@
                 if (state.lastStatus === 'finished' && !it.done) state.lastStatus = '';
                 renderAll();
             });
+            const openCustomEditor = () => {
+                it._prevPreset = it.preset || '';
+                it._prevCustom = !!it.custom;
+                it._customOpen = true;
+                renderAll();
+            };
+            const editBtn = row.querySelector('.esux-mq-edit-pair');
+            if (editBtn) editBtn.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); openCustomEditor(); });
             row.querySelector('.esux-mq-preset').addEventListener('change', e => {
                 const v = e.target.value;
                 if (v === '__custom__') {
-                    it._customOpen = true;
-                    const curP = parseSinglePair(it);
-                    const sVals = liveSelectValues('input_sampler', ['euler', 'dpmpp_2m', 'res_multistep']);
-                    const cVals = liveSelectValues('input_scheduler', ['normal', 'simple', 'sgm_uniform', 'beta']);
-                    const defS = curP ? curP.sampler : ((document.getElementById('input_sampler') || {}).value || sVals[0]);
-                    const defC = curP ? curP.scheduler : ((document.getElementById('input_scheduler') || {}).value || cVals[0]);
-                    it.preset = PAIR_PREFIX + defS + '::' + defC;
-                    it.subs = null; it.pairSnap = null;
-                    saveList();
-                    renderAll();
+                    openCustomEditor();
                     return;
                 }
                 it._customOpen = false;
+                it._missingPair = false;
+                it.custom = false;
                 it.preset = v; it.subs = null; it.pairSnap = null;
                 const t = pairGroupTemplate(it);
                 if (t) it.pairSnap = t.pairs.map(p => ({ sampler: p.sampler, scheduler: p.scheduler }));
+                if (!state.items.some(x => x._missingPair)) state.notice = '';
                 saveList();
                 renderAll();
             });
             row.querySelector('.esux-mq-up').addEventListener('click', () => { if (i > 0) { [state.items[i - 1], state.items[i]] = [state.items[i], state.items[i - 1]]; saveList(); renderAll(); } });
             row.querySelector('.esux-mq-down').addEventListener('click', () => { if (i < state.items.length - 1) { [state.items[i + 1], state.items[i]] = [state.items[i], state.items[i + 1]]; saveList(); renderAll(); } });
-            row.querySelector('.esux-mq-remove').addEventListener('click', () => { if (state.running) return; state.items.splice(i, 1); if (!state.items.length) state.active = false; saveList(); renderAll(); positionPopover(); });
+            row.querySelector('.esux-mq-remove').addEventListener('click', () => { if (state.running) return; state.items.splice(i, 1); if (!state.items.length) { state.active = false; state.notice = ''; } saveList(); renderAll(); positionPopover(); });
             list.appendChild(row);
             if (it._customOpen) {
-                const curP = parseSinglePair(it) || { sampler: 'euler', scheduler: 'normal' };
-                const sVals = liveSelectValues('input_sampler', [curP.sampler, 'euler', 'dpmpp_2m', 'res_multistep']);
-                const cVals = liveSelectValues('input_scheduler', [curP.scheduler, 'normal', 'simple', 'sgm_uniform', 'beta']);
-                if (!sVals.includes(curP.sampler)) sVals.unshift(curP.sampler);
-                if (!cVals.includes(curP.scheduler)) cVals.unshift(curP.scheduler);
+                const curP = parseSinglePair(it);
+                const sVals = liveSelectValues('input_sampler', ['euler', 'euler_ancestral', 'dpmpp_2m', 'dpmpp_2m_sde', 'dpmpp_3m_sde', 'dpmpp_sde_gpu', 'heun', 'heunpp2', 'res_multistep', 'er_sde', 'uni_pc', 'deis', 'lcm']);
+                const cVals = liveSelectValues('input_scheduler', ['normal', 'simple', 'beta', 'karras', 'sgm_uniform', 'exponential', 'ddim_uniform', 'kl_optimal', 'linear_quadratic']);
+                const defS = curP ? curP.sampler : ((document.getElementById('input_sampler') || {}).value || sVals[0]);
+                const defC = curP ? curP.scheduler : ((document.getElementById('input_scheduler') || {}).value || cVals[0]);
+                if (defS && !sVals.includes(defS)) sVals.unshift(defS);
+                if (defC && !cVals.includes(defC)) cVals.unshift(defC);
                 const ed = document.createElement('div');
                 ed.className = 'esux-mq-custom-pair';
                 ed.innerHTML =
-                    '<select class="esux-sc-row-sel esux-mq-cp-s">' + sVals.map(v => '<option value="' + esc(v) + '"' + (v === curP.sampler ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>' +
-                    '<span class="esux-sc-sep">+</span>' +
-                    '<select class="esux-sc-row-sel esux-mq-cp-c">' + cVals.map(v => '<option value="' + esc(v) + '"' + (v === curP.scheduler ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>' +
-                    '<button type="button" class="esux-mq-mini esux-mq-cp-done" title="OK">✓</button>';
+                    '<select class="esux-sc-row-sel esux-mq-cp-s" aria-label="Sampler">' + sVals.map(v => '<option value="' + esc(v) + '"' + (v === defS ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>' +
+                    '<span class="esux-sc-sep">/</span>' +
+                    '<select class="esux-sc-row-sel esux-mq-cp-c" aria-label="Scheduler">' + cVals.map(v => '<option value="' + esc(v) + '"' + (v === defC ? ' selected' : '') + '>' + esc(v) + '</option>').join('') + '</select>' +
+                    '<button type="button" class="basic-button esux-mq-cp-save">' + esc(plain('customSave')) + '</button>' +
+                    '<button type="button" class="esux-mq-mini esux-mq-cp-cancel" title="' + esc(plain('cancel')) + '">✕</button>';
+                ed.addEventListener('click', e => e.stopPropagation());
                 const sEl = ed.querySelector('.esux-mq-cp-s');
                 const cEl = ed.querySelector('.esux-mq-cp-c');
-                const syncCustom = () => {
+                ed.querySelector('.esux-mq-cp-save').addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     it.preset = PAIR_PREFIX + sEl.value + '::' + cEl.value;
+                    it.custom = true;
+                    it._customOpen = false;
+                    it._missingPair = false;
+                    it.subs = null;
+                    it.pairSnap = null;
+                    if (!state.items.some(x => x._missingPair)) state.notice = '';
                     saveList();
-                    const pSel = row.querySelector('.esux-mq-preset');
-                    if (pSel) pSel.innerHTML = presetOptions(it.preset);
-                };
-                sEl.addEventListener('change', syncCustom);
-                cEl.addEventListener('change', syncCustom);
-                ed.querySelector('.esux-mq-cp-done').addEventListener('click', () => { it._customOpen = false; renderAll(); });
+                    renderAll();
+                });
+                ed.querySelector('.esux-mq-cp-cancel').addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    it.preset = it._prevPreset !== undefined ? it._prevPreset : it.preset;
+                    it.custom = !!it._prevCustom;
+                    it._customOpen = false;
+                    renderAll();
+                });
                 list.appendChild(ed);
             }
         });
@@ -1284,16 +1566,29 @@
         if (mrf) mrf.checked = wantsRefinerSync();
         const mrfl = pop.querySelector('.esux-mq-refiner-lbl');
         if (mrfl) mrfl.textContent = lang() === 'ru' ? 'Тот же в Refiner' : 'Same in Refiner';
-        const bulkSel = pop.querySelector('.esux-mq-bulk-sel');
-        if (bulkSel) {
-            const curBulk = state.bulkVal || '';
-            bulkSel.innerHTML = presetOptions(curBulk).replace(/<option value="__custom__">.*?<\/option>/, '');
-            bulkSel.value = curBulk;
+        const autoTpl = pop.querySelector('.esux-mq-auto-tpl');
+        if (autoTpl) {
+            const sc = window.SwarmEnhancedUXSamplerChain;
+            const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
+            const isRu = lang() === 'ru';
+            const curTpl = state.autoTplId || '';
+            let th = '<option value="">' + esc(plain('autoTplNone')) + '</option>';
+            for (const t of tpls) {
+                const nm = (!isRu && t.nameen) ? t.nameen : t.name;
+                th += '<option value="' + esc(t.id) + '"' + (t.id === curTpl ? ' selected' : '') + '>' + esc(nm) + ' (' + (t.pairs ? t.pairs.length : 0) + ')</option>';
+            }
+            autoTpl.innerHTML = th;
+            autoTpl.value = tpls.some(t => t.id === curTpl) ? curTpl : '';
+            autoTpl.title = plain('autoTplTip');
         }
-        const bulkApply = pop.querySelector('.esux-mq-bulk-apply');
-        if (bulkApply) { bulkApply.textContent = plain('bulkApply'); bulkApply.title = plain('bulkApplyTip'); }
-        const bulkAuto = pop.querySelector('.esux-mq-bulk-auto');
-        if (bulkAuto) { bulkAuto.textContent = plain('bulkAuto'); bulkAuto.title = plain('bulkAutoTip'); }
+        const autoBtn = pop.querySelector('.esux-mq-auto');
+        if (autoBtn) { autoBtn.textContent = plain('autoPairs'); autoBtn.title = plain('autoPairsTip'); }
+        const noticeEl = pop.querySelector('.esux-mq-notice');
+        if (noticeEl) {
+            const msg = state.notice || '';
+            noticeEl.textContent = msg;
+            noticeEl.hidden = !msg;
+        }
         pop.querySelector('.esux-mq-active-row').title = plain('activeHint');
         pop.querySelector('.esux-mq-hint').textContent = (state.active && state.paused) ? plain('pausedHint') : (state.active ? plain('activeHint') : plain('offHint'));
         pop.querySelector('.esux-mq-add-lbl').textContent = plain('add');

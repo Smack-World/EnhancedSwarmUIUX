@@ -340,46 +340,104 @@
         return { thumb: thumb || full, full: useFull ? full : '', name: ds.name || '' };
     }
 
-    /** Scale the image up (or down) to fill the preview box, keeping aspect ratio. */
-    function fitImage() {
-        const nw = popImg.naturalWidth, nh = popImg.naturalHeight;
-        if (!nw || !nh) { popImg.style.width = ''; popImg.style.height = ''; return; }
+    function measureStageBounds() {
         const vw = usableWidth();
         const vh = window.innerHeight;
-        const halfMax = Math.max(160, Math.floor(vw / 2 - GAP - MARGIN));
-        const boxW = Math.min(Math.round(vw * 0.62), halfMax) - 14;
-        const boxH = Math.min(Math.round(vh * 0.84), vh - 2 * MARGIN) - 14 - (popCap && popCap.style.display !== 'none' ? 24 : 0);
-        const scale = Math.min(boxW / nw, boxH / nh);
+        const vPad = 16;
+
+        // Top bound: bottom of SwarmUI's top navigation tab bar (#toptablist / .top-nav-bar)
+        let topEdge = 0;
+        const topEl = document.getElementById('toptablist') || document.querySelector('.top-nav-bar');
+        if (topEl) {
+            const tr = topEl.getBoundingClientRect();
+            if (tr.height > 0 && tr.bottom > 0 && tr.bottom < vh * 0.3) topEdge = tr.bottom;
+        }
+
+        // Bottom bound: top edge of the draggable blue horizontal splitter bar above History
+        let splitTop = vh;
+        for (const el of [
+            document.getElementById('t2i-mid-split-bar'),
+            document.querySelector('.t2i-mid-split-bar'),
+            document.getElementById('bottom_info_bar'),
+            document.getElementById('imagehistorybrowser')
+        ]) {
+            if (!el) continue;
+            const r = el.getBoundingClientRect();
+            if (r.height > 0 && r.top > 0 && r.top < splitTop) splitTop = r.top;
+        }
+
+        // Horizontal center column bounds: between left parameter sidebar and usable right edge
+        let leftBound = MARGIN;
+        for (const el of [document.getElementById('t2i-top-split-bar'), document.getElementById('input_sidebar')]) {
+            if (!el) continue;
+            const r = el.getBoundingClientRect();
+            if (r.width > 0 && r.right > leftBound && r.right < vw * 0.65) leftBound = r.right + MARGIN;
+        }
+        const rightBound = Math.max(leftBound + 200, vw - MARGIN);
+        const topBound = Math.round(topEdge + vPad);
+        const bottomBound = Math.round(splitTop - vPad);
+        return { vw, vh, topBound, bottomBound, availH: bottomBound - topBound, leftBound, rightBound, availW: rightBound - leftBound, splitTop };
+    }
+
+    /** Scale the image up (or down) to fill the target box, keeping aspect ratio. */
+    function fitImageTo(maxBoxW, maxBoxH) {
+        const nw = popImg.naturalWidth, nh = popImg.naturalHeight;
+        const capH = (popCap && popCap.style.display !== 'none') ? 24 : 0;
+        const imgMaxW = Math.max(120, maxBoxW - 14);
+        const imgMaxH = Math.max(120, maxBoxH - 14 - capH);
+        popImg.style.maxHeight = imgMaxH + 'px';
+        if (!nw || !nh) { popImg.style.width = ''; popImg.style.height = ''; return; }
+        const scale = Math.min(imgMaxW / nw, imgMaxH / nh);
         popImg.style.width = Math.round(nw * scale) + 'px';
         popImg.style.height = Math.round(nh * scale) + 'px';
     }
 
     function position(entry) {
         if (!pop) return;
-        fitImage();
-        const vw = usableWidth();
-        const vh = window.innerHeight;
-        // Keep the preview within the half opposite the cursor so it never reaches the cursor.
-        const halfMax = Math.max(160, Math.floor(vw / 2 - GAP - MARGIN));
-        pop.style.maxWidth = Math.min(Math.round(vw * 0.62), halfMax) + 'px';
-        pop.style.maxHeight = Math.min(Math.round(vh * 0.84), vh - 2 * MARGIN) + 'px';
+        const b = measureStageBounds();
+
+        // Preferred placement: symmetrically centered in the upper stage ABOVE the History splitter bar.
+        if (b.splitTop >= 220 && b.availH >= 180) {
+            const boxW = Math.min(b.availW, Math.round(b.vw * 0.78));
+            const boxH = b.availH;
+            pop.style.maxWidth = boxW + 'px';
+            pop.style.maxHeight = boxH + 'px';
+            fitImageTo(boxW, boxH);
+            const pr = pop.getBoundingClientRect();
+            const pw = pr.width || pop.offsetWidth;
+            const ph = pr.height || pop.offsetHeight;
+            let left = b.leftBound + Math.round((b.availW - pw) / 2);
+            let top = b.topBound + Math.round((b.availH - ph) / 2);
+            left = Math.max(b.leftBound, Math.min(left, b.rightBound - pw));
+            top = Math.max(b.topBound, Math.min(top, b.bottomBound - ph));
+            pop.style.left = Math.round(left) + 'px';
+            pop.style.top = Math.round(top) + 'px';
+            return;
+        }
+
+        // Fallback when History panel is maximized (upper space < 220px): place on the side opposite the cursor.
+        const halfMax = Math.max(160, Math.floor(b.vw / 2 - GAP - MARGIN));
+        const boxW = Math.min(Math.round(b.vw * 0.62), halfMax);
+        const boxH = Math.min(Math.round(b.vh * 0.84), b.vh - 2 * MARGIN);
+        pop.style.maxWidth = boxW + 'px';
+        pop.style.maxHeight = boxH + 'px';
+        fitImageTo(boxW, boxH);
         const pw = pop.offsetWidth;
         const ph = pop.offsetHeight;
         const rect = entry ? entry.getBoundingClientRect() : { left: lastX, right: lastX };
-        const cursorLeftHalf = lastX < vw / 2;
+        const cursorLeftHalf = lastX < b.vw / 2;
         let left;
         if (cursorLeftHalf) {
             left = Math.max(lastX, rect.right) + GAP;
-            if (left + pw + MARGIN > vw) left = vw - pw - MARGIN;
-            // never slide back over the cursor
-            if (left < lastX + GAP && left + pw > lastX - GAP) left = Math.max(MARGIN, Math.min(left, vw - pw - MARGIN));
+            if (left + pw + MARGIN > b.vw) left = b.vw - pw - MARGIN;
+            if (left < lastX + GAP && left + pw > lastX - GAP) left = Math.max(MARGIN, Math.min(left, b.vw - pw - MARGIN));
         } else {
             left = Math.min(lastX, rect.left) - GAP - pw;
             if (left < MARGIN) left = MARGIN;
         }
-        left = Math.max(MARGIN, Math.min(left, vw - pw - MARGIN));
+        left = Math.max(MARGIN, Math.min(left, b.vw - pw - MARGIN));
         let top = lastY - Math.round(ph / 2);
-        top = Math.max(MARGIN, Math.min(top, vh - ph - MARGIN));
+        top = Math.max(MARGIN, Math.min(top, b.vh - ph - MARGIN));
         pop.style.left = Math.round(left) + 'px';
         pop.style.top = Math.round(top) + 'px';
     }
@@ -404,6 +462,7 @@
         const token = ++loadToken;
 
         popImg.style.width = ''; popImg.style.height = '';
+        popImg.onload = () => { if (activeEntry === entry) position(entry); };
         popImg.setAttribute('src', src.thumb);
         if (src.full && src.full !== src.thumb) {
             const loader = new Image();
