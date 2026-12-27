@@ -43,7 +43,11 @@
         autoPairs: { en: 'Auto-match pairs', ru: 'Автоподбор связок' },
         autoPairsTip: { en: 'Auto-match Sampler + Scheduler pairs for the models in the list', ru: 'Автоматически подобрать связки Sampler + Scheduler для моделей в списке' },
         autoTplNone: { en: 'Auto (no template)', ru: 'Авто (без шаблона)' },
-        autoTplTip: { en: 'Optional Sampler Chain template to distribute across models', ru: 'Шаблон Sampler Chain для распределения связок по моделям' },
+        autoTplTip: { en: 'Pick a Sampler Chain template to apply its pairs immediately, or leave Auto', ru: 'Выберите шаблон Sampler Chain — его связки применятся сразу, либо оставьте Авто' },
+        appliedTpl: { en: '✓ Applied “{name}”: {filled} of {total}', ru: '✓ Применено «{name}»: {filled} из {total}' },
+        appliedTplShort: { en: '✓ Applied “{name}”: {filled} of {total} (set the highlighted {missing} manually)', ru: '✓ Применено «{name}»: {filled} из {total} (подсвеченные {missing} задайте вручную)' },
+        appliedAuto: { en: '✓ Auto-match: {filled} of {total}', ru: '✓ Автоподбор: {filled} из {total}' },
+        appliedAutoShort: { en: '✓ Auto-match: {filled} of {total} (set the highlighted {missing} manually)', ru: '✓ Автоподбор: {filled} из {total} (подсвеченные {missing} задайте вручную)' },
         autoDone: { en: 'Assigned pairs to {n} models', ru: 'Подобраны связки для {n} моделей' },
         autoShortfall: { en: 'Template “{name}” has {have} pairs for {total} models — set the remaining {missing} manually', ru: 'В шаблоне «{name}» {have} связок на {total} моделей — задайте оставшиеся {missing} вручную' },
         autoEmpty: { en: 'Add models to the list first', ru: 'Сначала добавьте модели в список' },
@@ -923,61 +927,59 @@
             state._autoFlashTimer = setTimeout(() => { btn.classList.remove('esux-mq-auto-ok'); }, 1200);
         }
 
-        pop.querySelector('.esux-mq-auto-tpl').addEventListener('change', e => {
-            state.autoTplId = e.target.value || '';
-            state._lastAutoSig = '';
-        });
+        function rowSig(it) {
+            return (it.preset || '') + '|' + (it._missingPair ? '1' : '0');
+        }
+        function snapshotRows() { return state.items.map(rowSig); }
+        function markChangedRows(before) {
+            state.items.forEach((it, i) => { it._flash = rowSig(it) !== before[i]; });
+            clearTimeout(state._rowFlashTimer);
+            state._rowFlashTimer = setTimeout(() => {
+                for (const it of state.items) it._flash = false;
+                if (!state.pop) return;
+                for (const row of state.pop.querySelectorAll('.esux-mq-row-updated')) row.classList.remove('esux-mq-row-updated');
+            }, 1200);
+        }
+        function filledCount() { return state.items.filter(it => !!it.preset).length; }
+        function missingCount() { return state.items.filter(it => it._missingPair).length; }
 
-        pop.querySelector('.esux-mq-auto').addEventListener('click', () => {
-            if (!state.items.length) { toast(plain('autoEmpty'), true); return; }
-            const sc = window.SwarmEnhancedUXSamplerChain;
-            const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
-            const chosenId = (pop.querySelector('.esux-mq-auto-tpl') || {}).value || '';
-            state.autoTplId = chosenId;
-            state.notice = '';
-
-            // Mode 1: Specific Sampler Chain template selected -> distribute its pairs in order
-            if (chosenId) {
-                const tpl = tpls.find(t => t && t.id === chosenId);
-                const pairs = tpl && Array.isArray(tpl.pairs) ? tpl.pairs : [];
-                let filled = 0;
-                state.items.forEach((it, idx) => {
-                    if (idx < pairs.length) {
-                        assignSinglePair(it, pairs[idx]);
-                        filled++;
-                    } else {
-                        it.preset = '';
-                        it.custom = false;
-                        it._customOpen = false;
-                        it._missingPair = true;
-                        it.subs = null;
-                        it.pairSnap = null;
-                        it.done = false;
-                        it.queued = false;
-                        it.batchId = null;
-                    }
-                });
-                const missing = state.items.length - filled;
-                if (missing > 0 && tpl) {
-                    const nm = (lang() !== 'ru' && tpl.nameen) ? tpl.nameen : tpl.name;
-                    state.notice = plain('autoShortfall', { name: nm, have: pairs.length, total: state.items.length, missing });
+        function applyChosenTemplate(chosenId, tpls) {
+            const tpl = tpls.find(t => t && t.id === chosenId);
+            const pairs = tpl && Array.isArray(tpl.pairs) ? tpl.pairs : [];
+            let filled = 0;
+            state.items.forEach((it, idx) => {
+                if (idx < pairs.length) {
+                    assignSinglePair(it, pairs[idx]);
+                    filled++;
+                } else {
+                    it.preset = '';
+                    it.custom = false;
+                    it._customOpen = false;
+                    it._missingPair = true;
+                    it.subs = null;
+                    it.pairSnap = null;
+                    it.done = false;
+                    it.queued = false;
+                    it.batchId = null;
                 }
-                state._lastAutoSig = '';
-                saveList();
-                renderAll();
-                flashAutoBtn();
-                toast(plain('autoDone', { n: filled }), false);
-                return;
-            }
+            });
+            const missing = state.items.length - filled;
+            const nm = tpl ? ((lang() !== 'ru' && tpl.nameen) ? tpl.nameen : tpl.name) : '';
+            state.noticeKind = missing > 0 ? 'warn' : 'ok';
+            state.notice = missing > 0
+                ? plain('appliedTplShort', { name: nm, filled, total: state.items.length, missing })
+                : plain('appliedTpl', { name: nm, filled, total: state.items.length });
+            state._lastAutoSig = '';
+            return filled;
+        }
 
-            // Mode 2: Auto (no template)
+        function applyAutoMatch(tpls, allowShuffle) {
             const pool = allAvailablePairs(tpls);
             const sig = state.items.map(x => x.model).join('|');
             const allAlreadyHavePair = state.items.every(x => !!x.preset);
-            const isRepeatClick = allAlreadyHavePair && state._lastAutoSig === sig;
+            const isRepeat = allowShuffle && allAlreadyHavePair && state._lastAutoSig === sig;
 
-            if (isRepeatClick) {
-                // Clicking again shuffles pairs from available Sampler Chain pool without immediate repeats
+            if (isRepeat) {
                 let bag = shuffledCopy(pool);
                 let prevKey = '';
                 for (const it of state.items) {
@@ -989,28 +991,24 @@
                     prevKey = p.sampler + '::' + p.scheduler;
                     assignSinglePair(it, p);
                 }
-                saveList();
-                renderAll();
-                flashAutoBtn();
-                toast(plain('autoDone', { n: state.items.length }), false);
-                return;
+                state.noticeKind = 'ok';
+                state.notice = plain('appliedAuto', { filled: state.items.length, total: state.items.length });
+                return state.items.length;
             }
 
             const presets = readSwarmPresets();
-            const tplGroups = new Map(); // tplId -> { tpl, items: [] }
+            const tplGroups = new Map();
             const unmatched = [];
             let filled = 0;
 
             for (const it of state.items) {
                 it._missingPair = false;
-                // Priority 1: SwarmUI native saved Presets
                 const presetPair = matchSwarmPreset(it.model, presets);
                 if (presetPair) {
                     assignSinglePair(it, presetPair);
                     filled++;
                     continue;
                 }
-                // Priority 2 & 3: User custom Sampler Chain template -> Built-in architecture template
                 const tpl = matchSamplerChainTemplate(it.model, tpls);
                 if (tpl && Array.isArray(tpl.pairs) && tpl.pairs.length) {
                     if (!tplGroups.has(tpl.id)) tplGroups.set(tpl.id, { tpl, items: [] });
@@ -1020,7 +1018,6 @@
                 }
             }
 
-            const notices = [];
             for (const { tpl, items } of tplGroups.values()) {
                 const pairs = tpl.pairs;
                 items.forEach((it, idx) => {
@@ -1039,13 +1036,8 @@
                         it.batchId = null;
                     }
                 });
-                if (items.length > pairs.length) {
-                    const nm = (lang() !== 'ru' && tpl.nameen) ? tpl.nameen : tpl.name;
-                    notices.push(plain('autoShortfall', { name: nm, have: pairs.length, total: items.length, missing: items.length - pairs.length }));
-                }
             }
 
-            // Unmatched models -> random non-repeating pairs from available Sampler Chain pairs
             if (unmatched.length) {
                 let bag = shuffledCopy(pool);
                 let prevKey = '';
@@ -1061,12 +1053,38 @@
                 }
             }
 
-            state.notice = notices.join(' · ');
+            const missing = missingCount();
+            state.noticeKind = missing > 0 ? 'warn' : 'ok';
+            state.notice = missing > 0
+                ? plain('appliedAutoShort', { filled: filledCount(), total: state.items.length, missing })
+                : plain('appliedAuto', { filled: filledCount(), total: state.items.length });
             state._lastAutoSig = sig;
+            return filled;
+        }
+
+        function runPairApply(fromButton) {
+            if (!state.items.length) { toast(plain('autoEmpty'), true); return; }
+            const sc = window.SwarmEnhancedUXSamplerChain;
+            const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
+            const chosenId = (pop.querySelector('.esux-mq-auto-tpl') || {}).value || '';
+            state.autoTplId = chosenId;
+            const before = snapshotRows();
+            if (chosenId) applyChosenTemplate(chosenId, tpls);
+            else applyAutoMatch(tpls, !!fromButton);
+            markChangedRows(before);
             saveList();
             renderAll();
             flashAutoBtn();
-            toast(plain('autoDone', { n: filled }), false);
+        }
+
+        pop.querySelector('.esux-mq-auto-tpl').addEventListener('change', e => {
+            state.autoTplId = e.target.value || '';
+            state._lastAutoSig = '';
+            runPairApply(false);
+        });
+
+        pop.querySelector('.esux-mq-auto').addEventListener('click', () => {
+            runPairApply(true);
         });
         pop.querySelector('.esux-mq-active').addEventListener('change', e => {
             state.active = e.target.checked;
@@ -1425,7 +1443,7 @@
             const row = document.createElement('div');
             if (isPairGroup(it) && !it.done) syncRowFromSubs(it);
             const isQueued = !it.done && !!it.queued;
-            row.className = 'esux-mq-row' + (it.done ? ' esux-mq-done' : '') + (isQueued ? ' esux-mq-queued' : '') + (it._missingPair ? ' esux-mq-row-missing' : '');
+            row.className = 'esux-mq-row' + (it.done ? ' esux-mq-done' : '') + (isQueued ? ' esux-mq-queued' : '') + (it._missingPair ? ' esux-mq-row-missing' : '') + (it._flash ? ' esux-mq-row-updated' : '');
             const mark = it.done ? '✓' : (isQueued ? '⏳' : '○');
             const markTitle = plain(it.done ? 'done' : (isQueued ? 'queued' : 'pending')) + ' · ' + plain('toggleMark');
             const hasSinglePair = !!parseSinglePair(it);
@@ -1588,6 +1606,8 @@
             const msg = state.notice || '';
             noticeEl.textContent = msg;
             noticeEl.hidden = !msg;
+            noticeEl.classList.toggle('esux-mq-notice-ok', !!msg && state.noticeKind !== 'warn');
+            noticeEl.classList.toggle('esux-mq-notice-warn', !!msg && state.noticeKind === 'warn');
         }
         pop.querySelector('.esux-mq-active-row').title = plain('activeHint');
         pop.querySelector('.esux-mq-hint').textContent = (state.active && state.paused) ? plain('pausedHint') : (state.active ? plain('activeHint') : plain('offHint'));
