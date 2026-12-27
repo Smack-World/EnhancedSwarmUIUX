@@ -43,14 +43,10 @@
         autoPairs: { en: 'Auto-match pairs', ru: 'Автоподбор связок' },
         autoPairsTip: { en: 'Auto-match Sampler + Scheduler pairs for the models in the list', ru: 'Автоматически подобрать связки Sampler + Scheduler для моделей в списке' },
         autoTplNone: { en: 'Auto (no template)', ru: 'Авто (без шаблона)' },
-        autoTplTip: { en: 'Pick an option: Auto-match, Current pair (all) — the Sampler + Scheduler from the left panel for every model, Keep settings (all) — reset every model, or a Sampler Chain template. The choice applies immediately', ru: 'Выберите вариант: Автоподбор, Текущая связка (для всех) — Sampler + Scheduler из левой панели для каждой модели, Не менять настройки (для всех) — сброс всех моделей, или шаблон Sampler Chain. Выбор применяется сразу' },
-        autoTplCurrent: { en: 'Current pair (all)', ru: 'Текущая связка (для всех)' },
-        autoTplCurrentTip: { en: 'Set the Sampler + Scheduler currently selected in the left panel for every model', ru: 'Поставить всем моделям Sampler + Scheduler, выбранные сейчас в левой панели' },
-        autoTplKeep: { en: 'Keep settings (all)', ru: 'Не менять настройки (для всех)' },
-        autoTplKeepTip: { en: 'Reset every model to “Keep settings” (use the left panel settings as they are)', ru: 'Вернуть все модели в «Не менять настройки» (использовать настройки левой панели как есть)' },
-        appliedCurrent: { en: '✓ Current pair ({pair}): {filled} of {total}', ru: '✓ Текущая связка ({pair}): {filled} из {total}' },
-        appliedKeep: { en: '✓ Keep settings: {total} of {total}', ru: '✓ Не менять настройки: {total} из {total}' },
-        currentPairMissing: { en: 'Could not read Sampler and Scheduler from the left panel — model settings were not changed', ru: 'Не удалось прочитать Sampler и Scheduler в левой панели — настройки моделей не изменены' },
+        autoTplTip: { en: 'Default: Keep current settings — every model uses the left panel settings. Pick Auto (no template) or a Sampler Chain template to apply pairs immediately. The Auto-match pairs button always auto-matches pairs', ru: 'По умолчанию: Не менять текущие настройки — каждая модель использует настройки левой панели. Выберите Авто (без шаблона) или шаблон Sampler Chain — связки применятся сразу. Кнопка Автоподбор связок всегда подбирает связки автоматически' },
+        autoTplKeep: { en: 'Keep current settings', ru: 'Не менять текущие настройки' },
+        autoTplKeepTip: { en: 'Reset every model to “Keep settings” (use the current left panel settings as they are)', ru: 'Вернуть все модели в «Не менять настройки» (использовать текущие настройки левой панели как есть)' },
+        appliedKeep: { en: '✓ Keep current settings: {total} of {total}', ru: '✓ Не менять текущие настройки: {total} из {total}' },
         appliedTpl: { en: '✓ Applied “{name}”: {filled} of {total}', ru: '✓ Применено «{name}»: {filled} из {total}' },
         appliedTplShort: { en: '✓ Applied “{name}”: {filled} of {total} (set the highlighted {missing} manually)', ru: '✓ Применено «{name}»: {filled} из {total} (подсвеченные {missing} задайте вручную)' },
         appliedAuto: { en: '✓ Auto-match: {filled} of {total}', ru: '✓ Автоподбор: {filled} из {total}' },
@@ -450,7 +446,6 @@
 
     const PAIRGROUP_PREFIX = 'pairgroup:';
     const PAIR_PREFIX = 'pair:';
-    const AUTO_TPL_CURRENT = '__current__';
     const AUTO_TPL_KEEP = '__keep__';
     function parseSinglePair(item) {
         if (!item || typeof item.preset !== 'string' || !item.preset.startsWith(PAIR_PREFIX)) return null;
@@ -1071,39 +1066,7 @@
             return filled;
         }
 
-        /** Reads the live Sampler + Scheduler from SwarmUI's left panel (null when neither can be read). */
-        function readLeftPanelPair() {
-            const readVal = id => {
-                const el = document.getElementById(id);
-                return el && typeof el.value === 'string' ? el.value.trim() : '';
-            };
-            const sEl = document.getElementById('input_sampler');
-            const cEl = document.getElementById('input_scheduler');
-            if (!sEl && !cEl) return null;
-            let sampler = readVal('input_sampler');
-            let scheduler = readVal('input_scheduler');
-            if (!sampler && !scheduler) return null;
-            // One of the two is missing: fall back to the first available option of that control.
-            if (!sampler) sampler = (liveSelectValues('input_sampler', [])[0] || 'euler');
-            if (!scheduler) scheduler = (liveSelectValues('input_scheduler', [])[0] || 'normal');
-            return { sampler, scheduler };
-        }
-
-        /** "Current pair (all)": put the left-panel Sampler + Scheduler on every model row. */
-        function applyCurrentPairAll() {
-            const p = readLeftPanelPair();
-            if (!p) {
-                toast(plain('currentPairMissing'), true);
-                return false;
-            }
-            for (const it of state.items) assignSinglePair(it, p);
-            state.noticeKind = 'ok';
-            state.notice = plain('appliedCurrent', { pair: p.sampler + ' + ' + p.scheduler, filled: filledCount(), total: state.items.length });
-            state._lastAutoSig = '';
-            return true;
-        }
-
-        /** "Keep settings (all)": reset every model row to the default "Keep settings" state. */
+        /** "Keep current settings": reset every model row to the default "Keep settings" state. */
         function applyKeepAll() {
             for (const it of state.items) {
                 it.preset = '';
@@ -1212,13 +1175,14 @@
             if (!state.items.length) { toast(plain('autoEmpty'), true); return; }
             const sc = window.SwarmEnhancedUXSamplerChain;
             const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
-            const chosenId = (pop.querySelector('.esux-mq-auto-tpl') || {}).value || '';
+            let chosenId = (pop.querySelector('.esux-mq-auto-tpl') || {}).value;
+            if (chosenId === undefined || chosenId === null) chosenId = state.autoTplId;
+            // The button auto-matches unless a Sampler Chain template is selected; the default
+            // "Keep current settings" then switches to "Auto (no template)".
+            if (fromButton && (chosenId === AUTO_TPL_KEEP || chosenId === '')) chosenId = '';
             state.autoTplId = chosenId;
             const before = snapshotRows();
-            if (chosenId === AUTO_TPL_CURRENT) {
-                if (!applyCurrentPairAll()) { renderAll(); return; }
-            }
-            else if (chosenId === AUTO_TPL_KEEP) applyKeepAll();
+            if (chosenId === AUTO_TPL_KEEP) applyKeepAll();
             else if (chosenId) applyChosenTemplate(chosenId, tpls);
             else applyAutoMatch(tpls, !!fromButton);
             markChangedRows(before);
@@ -1228,7 +1192,7 @@
         }
 
         pop.querySelector('.esux-mq-auto-tpl').addEventListener('change', e => {
-            state.autoTplId = e.target.value || '';
+            state.autoTplId = e.target.value;
             state._lastAutoSig = '';
             runPairApply(false);
         });
@@ -1770,16 +1734,15 @@
             const sc = window.SwarmEnhancedUXSamplerChain;
             const tpls = sc && typeof sc.getTemplates === 'function' ? sc.getTemplates() : [];
             const isRu = lang() === 'ru';
-            const curTpl = state.autoTplId || '';
-            let th = '<option value="">' + esc(plain('autoTplNone')) + '</option>';
-            th += '<option value="' + AUTO_TPL_CURRENT + '" title="' + esc(plain('autoTplCurrentTip')) + '">' + esc(plain('autoTplCurrent')) + '</option>';
-            th += '<option value="' + AUTO_TPL_KEEP + '" title="' + esc(plain('autoTplKeepTip')) + '">' + esc(plain('autoTplKeep')) + '</option>';
+            const curTpl = (state.autoTplId === undefined || state.autoTplId === null) ? AUTO_TPL_KEEP : state.autoTplId;
+            let th = '<option value="' + AUTO_TPL_KEEP + '" title="' + esc(plain('autoTplKeepTip')) + '">' + esc(plain('autoTplKeep')) + '</option>';
+            th += '<option value="">' + esc(plain('autoTplNone')) + '</option>';
             for (const t of tpls) {
                 const nm = (!isRu && t.nameen) ? t.nameen : t.name;
                 th += '<option value="' + esc(t.id) + '"' + (t.id === curTpl ? ' selected' : '') + '>' + esc(nm) + ' (' + (t.pairs ? t.pairs.length : 0) + ')</option>';
             }
             autoTpl.innerHTML = th;
-            const builtinSel = curTpl === AUTO_TPL_CURRENT || curTpl === AUTO_TPL_KEEP;
+            const builtinSel = curTpl === AUTO_TPL_KEEP || curTpl === '';
             autoTpl.value = (builtinSel || tpls.some(t => t.id === curTpl)) ? curTpl : '';
             autoTpl.title = plain('autoTplTip');
         }
