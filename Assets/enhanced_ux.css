@@ -1538,17 +1538,30 @@ select.current_model_view.esux-current-model-framed:hover {
 }
 
 /* ==========================================================================
-   v2.5.0-preview — Module 3/6: Models tab hover vs selected states
+   v2.0.0 — Models / LoRAs / VAE / ControlNet / Embedding hover vs selected states
    ========================================================================== */
 html.esux-comfy-theme #model_list .model-block:hover,
 html.esux-comfy-theme #model_list .browser-list-entry:hover,
 html.esux-comfy-theme #model_list .browser-details-list-entry:hover,
+html.esux-comfy-theme #lora_list .model-block:hover,
+html.esux-comfy-theme #lora_list .browser-list-entry:hover,
+html.esux-comfy-theme #lora_list .browser-details-list-entry:hover,
+html.esux-comfy-theme #vae_list .browser-list-entry:hover,
+html.esux-comfy-theme #vae_list .browser-details-list-entry:hover,
+html.esux-comfy-theme #controlnet_list .browser-list-entry:hover,
+html.esux-comfy-theme #controlnet_list .browser-details-list-entry:hover,
+html.esux-comfy-theme #embedding_list .browser-list-entry:hover,
+html.esux-comfy-theme #embedding_list .browser-details-list-entry:hover,
 html.esux-comfy-theme .preset-block:hover {
     background-color: rgba(255, 255, 255, 0.085);
 }
 
 html.esux-comfy-theme .model-block.model-selected,
 html.esux-comfy-theme #model_list .model-selected,
+html.esux-comfy-theme #lora_list .model-selected,
+html.esux-comfy-theme #vae_list .model-selected,
+html.esux-comfy-theme #controlnet_list .model-selected,
+html.esux-comfy-theme #embedding_list .model-selected,
 html.esux-comfy-theme .preset-block.preset-block-selected {
     background-color: #172a4a;
     border: 1px solid rgba(96, 165, 250, 0.35);
@@ -1556,12 +1569,17 @@ html.esux-comfy-theme .preset-block.preset-block-selected {
 }
 html.esux-comfy-theme .model-block.model-selected:hover,
 html.esux-comfy-theme #model_list .model-selected:hover,
+html.esux-comfy-theme #lora_list .model-selected:hover,
+html.esux-comfy-theme #vae_list .model-selected:hover,
+html.esux-comfy-theme #controlnet_list .model-selected:hover,
+html.esux-comfy-theme #embedding_list .model-selected:hover,
 html.esux-comfy-theme .preset-block.preset-block-selected:hover {
     background-color: #1b345d;
     border-color: rgba(96, 165, 250, 0.45);
     box-shadow: none;
 }
 html.esux-comfy-theme .model-block.model-selected .model-descblock,
+html.esux-comfy-theme #lora_list .model-selected .model-descblock,
 html.esux-comfy-theme .preset-block.preset-block-selected .model-descblock {
     background-color: transparent;
     color: #7cc4fa;
@@ -1572,6 +1590,15 @@ html.esux-comfy-theme .model-block.model-selected .model-descblock,
 html.esux-comfy-theme #model_list .model-selected .browser-list-entry-text,
 html.esux-comfy-theme #model_list .model-selected .browser-details-list-entry-text,
 html.esux-comfy-theme #model_list .model-selected .image-preview-text,
+html.esux-comfy-theme #lora_list .model-selected .browser-list-entry-text,
+html.esux-comfy-theme #lora_list .model-selected .browser-details-list-entry-text,
+html.esux-comfy-theme #lora_list .model-selected .image-preview-text,
+html.esux-comfy-theme #vae_list .model-selected .browser-list-entry-text,
+html.esux-comfy-theme #vae_list .model-selected .browser-details-list-entry-text,
+html.esux-comfy-theme #controlnet_list .model-selected .browser-list-entry-text,
+html.esux-comfy-theme #controlnet_list .model-selected .browser-details-list-entry-text,
+html.esux-comfy-theme #embedding_list .model-selected .browser-list-entry-text,
+html.esux-comfy-theme #embedding_list .model-selected .browser-details-list-entry-text,
 html.esux-comfy-theme .preset-block.preset-block-selected .model-descblock-name,
 html.esux-comfy-theme .preset-block.preset-block-selected .preset-descblock {
     color: #7cc4fa;
