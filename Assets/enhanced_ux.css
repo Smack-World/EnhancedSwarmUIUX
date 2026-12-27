@@ -2552,3 +2552,13 @@ html.esux-comfy-theme .esux-hlp {
     border-color: rgba(240, 184, 80, 0.60);
     color: #f6cd7c;
 }
+
+/* Comfortable default height for empty prompt boxes so the 3-part paste rail stays readable.
+   min-height wins over SwarmUI's inline auto-resize height (dynamicSizeTextBox min ~20px),
+   while longer text still grows the boxes through the inline height as before. */
+#alt_prompt_textbox {
+    min-height: 74px;
+}
+#alt_negativeprompt_textbox {
+    min-height: 68px;
+}
