@@ -1229,9 +1229,21 @@
             togglePick(row.dataset.model);
         });
         pk.querySelector('.esux-mq-pk-add').addEventListener('click', () => {
-            if (!pick.order.length) return;
-            for (const m of pick.order) state.items.push({ model: m, preset: '', done: false, queued: false, batchId: null });
+            const wanted = pick.order.slice();
+            const wantedSet = new Set(wanted);
+            const initial = pick.initial || [];
+            const changed = wanted.join('\0') !== initial.join('\0');
+            if (!wanted.length && !changed) return;
+            // Keep every row that stays checked, including its sampler/scheduler/template settings.
+            state.items = state.items.filter(it => wantedSet.has(it.model));
+            const present = new Set(state.items.map(it => it.model));
+            for (const m of wanted) {
+                if (present.has(m)) continue;
+                state.items.push({ model: m, preset: '', done: false, queued: false, batchId: null });
+                present.add(m);
+            }
             if (state.items.length) { state.active = true; deactivateSamplerChain(); }
+            else state.active = false;
             saveList();
             closePicker();
             renderAll(); // main popover stays open
@@ -1289,7 +1301,8 @@
         list.scrollTop = scroll;
         const addBtn = pk.querySelector('.esux-mq-pk-add');
         addBtn.textContent = plain('addN', { n: pick.order.length });
-        addBtn.disabled = pick.order.length === 0;
+        const changed = pick.order.join('\0') !== (pick.initial || []).join('\0');
+        addBtn.disabled = pick.order.length === 0 && !changed;
         pk.querySelector('.esux-mq-pk-clear').disabled = pick.order.length === 0;
     }
 
@@ -1328,6 +1341,13 @@
     function openPicker() {
         buildPicker();
         pick.order = [];
+        const seenOpen = new Set();
+        for (const it of state.items) {
+            if (!it || !it.model || seenOpen.has(it.model)) continue;
+            seenOpen.add(it.model);
+            pick.order.push(it.model);
+        }
+        pick.initial = pick.order.slice();
         pick.filter = '';
         state.picker.querySelector('.esux-mq-pk-search').value = '';
         state.pickerOpen = true;

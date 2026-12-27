@@ -1873,7 +1873,12 @@ html.esux-comfy-theme .preset-block.preset-block-selected .preset-descblock {
     user-select: none;
 }
 .esux-mq-pk-item:hover { background: rgba(255, 255, 255, 0.08); }
-.esux-mq-pk-item.esux-mq-pk-checked { background: rgba(96, 165, 250, 0.10); }
+.esux-mq-pk-item.esux-mq-pk-checked {
+    background: #172a4a;
+    box-shadow: inset 3px 0 0 #7cc4fa;
+}
+.esux-mq-pk-item.esux-mq-pk-checked .esux-mq-pk-name { color: #dbeafe; }
+.esux-mq-pk-item.esux-mq-pk-checked .esux-mq-pk-badge { color: #7cc4fa; }
 .esux-mq-pk-cb { margin: 0; pointer-events: none; accent-color: #60a5fa; }
 .esux-mq-pk-name {
     flex: 1 1 auto;
