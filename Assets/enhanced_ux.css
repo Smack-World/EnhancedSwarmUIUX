@@ -2322,3 +2322,60 @@ html.eux-split-active #alt_prompt_region .esux-mq-btn-main {
     font-size: 0.76rem !important;
     white-space: nowrap;
 }
+
+/* ==========================================================================
+   Module 12 (v2.0.0 fix): Image History "Large preview" (Крупный предпросмотр) on hover
+   ========================================================================== */
+.esux-history-hoverprev {
+    margin-left: 0;
+}
+
+.esux-hlp {
+    position: fixed;
+    z-index: 100025;
+    pointer-events: none;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid var(--eux-border, rgba(255, 255, 255, 0.12));
+    background: var(--eux-bg, #14161a);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+    box-sizing: border-box;
+}
+
+.esux-hlp.esux-hlp-visible {
+    display: flex;
+}
+
+.esux-hlp .esux-hlp-img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(84vh - 44px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    background: #0d0e11;
+}
+
+.esux-hlp .esux-hlp-caption {
+    align-self: stretch;
+    margin-top: 5px;
+    font-size: 0.74rem;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--eux-muted, #9aa3b2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html.esux-comfy-theme .esux-hlp {
+    background-color: var(--esux-bg-1, #14161a);
+    border: 1px solid var(--esux-border-strong, rgba(255, 255, 255, 0.14));
+    border-radius: 10px;
+    color: var(--esux-text, #eceef2);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
