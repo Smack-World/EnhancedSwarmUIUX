@@ -4,7 +4,7 @@ chcp 65001 >nul
 :: Plain cmd commands only: no admin rights required, no encoded scripts.
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
-title EnhancedSwarmUIUX - Установка и управление
+title EnhancedSwarmUIUX - Install / Установка
 
 set "REPO_URL=https://github.com/Smack-World/EnhancedSwarmUIUX.git"
 set "EXT_NAME=EnhancedSwarmUIUX"
@@ -13,8 +13,9 @@ set "CLONE_DIR=%TEMP%\EnhancedSwarmUIUX_clone_%RANDOM%"
 
 echo.
 echo  ============================================================
-echo    EnhancedSwarmUIUX - установщик и менеджер
-echo    Расширение для SwarmUI (mcmonkeyprojects/SwarmUI)
+echo    EnhancedSwarmUIUX v2.6.0 - installer and manager
+echo    EnhancedSwarmUIUX v2.6.0 - установщик и менеджер
+echo    Extension for SwarmUI (mcmonkeyprojects/SwarmUI)
 echo  ============================================================
 echo.
 
@@ -35,12 +36,14 @@ if exist "%~dp0..\src\Extensions\" (
 )
 
 :ask_path
+echo  SwarmUI folder not found next to this file.
 echo  Папка SwarmUI не найдена рядом с этим файлом.
-echo  Введите или перетащите сюда папку ^<ПАПКА_SWARMUI^> (ту, где лежит launch-windows.bat)
-echo  и нажмите Enter. Пустой ввод - выход.
+echo  Type or drag here the ^<SWARMUI_FOLDER^> (the one with launch-windows.bat) and press Enter.
+echo  Введите или перетащите сюда папку ^<ПАПКА_SWARMUI^> (ту, где лежит launch-windows.bat).
+echo  Empty input = exit. / Пустой ввод - выход.
 echo.
 set "USER_PATH="
-set /p "USER_PATH=  <ПАПКА_SWARMUI>: "
+set /p "USER_PATH=  <SWARMUI_FOLDER / ПАПКА_SWARMUI>: "
 if not defined USER_PATH goto :bye
 set "USER_PATH=!USER_PATH:"=!"
 if "!USER_PATH:~-1!"=="\" set "USER_PATH=!USER_PATH:~0,-1!"
@@ -53,6 +56,7 @@ if exist "!USER_PATH!\SwarmUI\src\Extensions\" (
     goto :found
 )
 echo.
+echo  [ERROR] This folder has no src\Extensions. Check the path and try again.
 echo  [ОШИБКА] В этой папке нет src\Extensions. Проверьте путь и попробуйте снова.
 echo.
 goto :ask_path
@@ -62,24 +66,86 @@ if "!SWARM_DIR:~-1!"=="\" set "SWARM_DIR=!SWARM_DIR:~0,-1!"
 set "EXT_DIR=!SWARM_DIR!\src\Extensions"
 set "TARGET=!EXT_DIR!\!EXT_NAME!"
 set "BIN_DIR=!SWARM_DIR!\src\bin"
-echo  Найдена папка SwarmUI: !SWARM_DIR!
+set "BACKUP_ROOT=!SWARM_DIR!\extension_backups"
+echo  SwarmUI folder / Папка SwarmUI: !SWARM_DIR!
 echo.
 
 :: ------------------------------------------------------------
 :: Main menu
 :: ------------------------------------------------------------
 :menu
+set "CURLANG=not installed / не установлено"
+if exist "!TARGET!\Assets\eux_lang.js" (
+    findstr /c:"EUX_LANG = 'en-ru'" "!TARGET!\Assets\eux_lang.js" >nul 2>nul && set "CURLANG=English + Russian / Английский + русский"
+    findstr /c:"EUX_LANG = 'en-ru'" "!TARGET!\Assets\eux_lang.js" >nul 2>nul || set "CURLANG=English only / Только английский"
+) else if exist "!TARGET!\EnhancedSwarmUIUXExtension.cs" (
+    set "CURLANG=English + Russian (older version) / Английский + русский (старая версия)"
+)
 echo  ------------------------------------------------------------
-echo    [1] Установить / Переустановить (Обновить) EnhancedSwarmUIUX
-echo    [2] Вернуть нативный SwarmUI (удалить EnhancedSwarmUIUX)
-echo    [0] Выход
+echo    [1] Install / Reinstall (Update) EnhancedSwarmUIUX
+echo        Установить / Переустановить (Обновить) EnhancedSwarmUIUX
+echo    [2] Change language / Сменить язык
+echo    [3] Restore native SwarmUI (remove EnhancedSwarmUIUX)
+echo        Вернуть нативный SwarmUI (удалить EnhancedSwarmUIUX)
+echo    [0] Exit / Выход
 echo  ------------------------------------------------------------
+echo    Current language / Текущий язык: !CURLANG!
+echo.
 set "CHOICE="
-set /p "CHOICE=  Ваш выбор: "
+set /p "CHOICE=  Your choice / Ваш выбор: "
 if "!CHOICE!"=="1" goto :install
-if "!CHOICE!"=="2" goto :uninstall
+if "!CHOICE!"=="2" goto :language
+if "!CHOICE!"=="3" goto :uninstall
 if "!CHOICE!"=="0" goto :bye
-echo  Неизвестный пункт меню.
+echo  Unknown menu item. / Неизвестный пункт меню.
+echo.
+goto :menu
+
+:: ------------------------------------------------------------
+:: Language choice
+:: ------------------------------------------------------------
+:ask_lang
+echo.
+echo  Interface language / Язык интерфейса:
+echo    [1] English only
+echo    [2] English + Russian (Английский + русский)
+echo    [0] Cancel / Отмена
+echo.
+set "LANG_CHOICE="
+set "NEWLANG="
+set /p "LANG_CHOICE=  Your choice / Ваш выбор: "
+if "!LANG_CHOICE!"=="1" set "NEWLANG=en"
+if "!LANG_CHOICE!"=="2" set "NEWLANG=en-ru"
+if "!LANG_CHOICE!"=="0" exit /b 1
+if not defined NEWLANG (
+    echo  Unknown item. / Неизвестный пункт.
+    goto :ask_lang
+)
+exit /b 0
+
+:write_lang
+if not exist "!TARGET!\Assets\" mkdir "!TARGET!\Assets"
+> "!TARGET!\Assets\eux_lang.js" echo // EnhancedSwarmUIUX language setting (v2.6.0). Written by Install_EnhancedSwarmUIUX.bat.
+>> "!TARGET!\Assets\eux_lang.js" echo // 'en'    = English only
+>> "!TARGET!\Assets\eux_lang.js" echo // 'en-ru' = English + Russian labels
+>> "!TARGET!\Assets\eux_lang.js" echo window.EUX_LANG = '!NEWLANG!';
+exit /b 0
+
+:language
+if not exist "!TARGET!\EnhancedSwarmUIUXExtension.cs" (
+    echo.
+    echo  EnhancedSwarmUIUX is not installed. Use [1] first.
+    echo  EnhancedSwarmUIUX не установлен. Сначала выберите [1].
+    echo.
+    goto :menu
+)
+call :ask_lang
+if errorlevel 1 goto :menu
+call :write_lang
+echo.
+echo  Language saved / Язык сохранён: !NEWLANG!
+echo  Reload the SwarmUI page in the browser with Ctrl+F5. / Обновите страницу SwarmUI в браузере: Ctrl+F5.
+echo  If the language does not change, restart SwarmUI once. / Если язык не изменился, один раз перезапустите SwarmUI.
 echo.
 goto :menu
 
@@ -88,17 +154,23 @@ goto :menu
 :: ------------------------------------------------------------
 :install
 echo.
+echo  IMPORTANT: close SwarmUI before installing if it is running.
 echo  ВАЖНО: закройте SwarmUI перед установкой, если он сейчас запущен.
 echo.
 set "SRC="
 if exist "%~dp0EnhancedSwarmUIUX\EnhancedSwarmUIUXExtension.cs" (
     set "SRC=%~dp0EnhancedSwarmUIUX"
-    echo  Источник: папка EnhancedSwarmUIUX рядом с этим файлом.
+    echo  Source / Источник: EnhancedSwarmUIUX folder next to this file.
+) else if exist "%~dp0EnhancedSwarmUIUXExtension.cs" (
+    set "SRC=%~dp0"
+    echo  Source / Источник: this folder.
 ) else (
-    echo  Папка EnhancedSwarmUIUX рядом с этим файлом не найдена.
-    echo  Пробую скачать расширение с GitHub...
+    echo  EnhancedSwarmUIUX folder not found next to this file. Trying to download from GitHub...
+    echo  Папка EnhancedSwarmUIUX рядом не найдена. Пробую скачать расширение с GitHub...
     where git >nul 2>nul
     if errorlevel 1 (
+        echo  [ERROR] Git not found. Install Git for Windows or unpack the EnhancedSwarmUIUX folder
+        echo          next to this .bat file and run it again.
         echo  [ОШИБКА] Git не найден. Установите Git for Windows или распакуйте
         echo  папку EnhancedSwarmUIUX рядом с этим .bat файлом и запустите снова.
         echo.
@@ -111,6 +183,7 @@ if exist "%~dp0EnhancedSwarmUIUX\EnhancedSwarmUIUXExtension.cs" (
     ) else if exist "!CLONE_DIR!\EnhancedSwarmUIUXExtension.cs" (
         set "SRC=!CLONE_DIR!"
     ) else (
+        echo  [ERROR] Could not download the extension from GitHub. Check your internet connection.
         echo  [ОШИБКА] Не удалось скачать расширение с GitHub. Проверьте интернет.
         if exist "!CLONE_DIR!" rmdir /s /q "!CLONE_DIR!"
         echo.
@@ -118,12 +191,30 @@ if exist "%~dp0EnhancedSwarmUIUX\EnhancedSwarmUIUXExtension.cs" (
     )
 )
 
+call :ask_lang
+if errorlevel 1 (
+    echo  Cancelled. Nothing changed. / Отменено. Ничего не изменено.
+    call :cleanup_clone
+    echo.
+    goto :menu
+)
+
 if exist "!TARGET!\" (
-    echo  Найдена установленная версия - удаляю старую копию для чистой переустановки...
-    rmdir /s /q "!TARGET!"
+    set "STAMP=%DATE%_%TIME%"
+    set "STAMP=!STAMP: =0!"
+    set "STAMP=!STAMP::=-!"
+    set "STAMP=!STAMP:/=-!"
+    set "STAMP=!STAMP:.=-!"
+    set "STAMP=!STAMP:,=-!"
+    set "STAMP=!STAMP:\=-!"
+    if not exist "!BACKUP_ROOT!\" mkdir "!BACKUP_ROOT!"
+    set "BACKUP=!BACKUP_ROOT!\EnhancedSwarmUIUX_!STAMP!"
+    echo  Backing up the installed version to / Сохраняю установленную версию в:
+    echo    !BACKUP!
+    move "!TARGET!" "!BACKUP!" >nul
     if exist "!TARGET!\" (
-        echo  [ОШИБКА] Не удалось удалить старую папку:
-        echo  !TARGET!
+        echo  [ERROR] Could not move the old folder to the backup. Close SwarmUI and try again.
+        echo  [ОШИБКА] Не удалось перенести старую папку в резервную копию.
         echo  Закройте SwarmUI и попробуйте снова.
         call :cleanup_clone
         echo.
@@ -131,20 +222,23 @@ if exist "!TARGET!\" (
     )
 )
 
-echo  Копирую файлы расширения...
-robocopy "!SRC!" "!TARGET!" /E /XD .git bin obj /XF *.user >nul
+echo  Copying extension files... / Копирую файлы расширения...
+robocopy "!SRC!" "!TARGET!" /E /XD .git bin obj extension_backups /XF *.user Install_EnhancedSwarmUIUX.bat >nul
 if errorlevel 8 (
-    echo  robocopy не справился, пробую xcopy...
+    echo  robocopy failed, trying xcopy... / robocopy не справился, пробую xcopy...
     xcopy "!SRC!" "!TARGET!\" /E /I /Y /Q >nul
 )
 
 if not exist "!TARGET!\EnhancedSwarmUIUXExtension.cs" (
+    echo  [ERROR] Installation failed: files were not copied.
     echo  [ОШИБКА] Установка не удалась: файлы не скопированы.
+    if defined BACKUP if exist "!BACKUP!\" if not exist "!TARGET!\" move "!BACKUP!" "!TARGET!" >nul
     call :cleanup_clone
     echo.
     goto :menu
 )
 call :cleanup_clone
+call :write_lang
 
 if /i not "%~f0"=="!SWARM_DIR!\Install_EnhancedSwarmUIUX.bat" (
     copy /y "%~f0" "!SWARM_DIR!\Install_EnhancedSwarmUIUX.bat" >nul 2>nul
@@ -152,54 +246,73 @@ if /i not "%~f0"=="!SWARM_DIR!\Install_EnhancedSwarmUIUX.bat" (
 call :mark_rebuild
 echo.
 echo  ============================================================
-echo    ГОТОВО: EnhancedSwarmUIUX установлен в
+echo    DONE: EnhancedSwarmUIUX installed to / ГОТОВО: установлено в
 echo    !TARGET!
+echo    Language / Язык: !NEWLANG!
 echo  ============================================================
-echo    1. Запустите SwarmUI через launch-windows.bat.
-echo       SwarmUI сам пересоберёт расширение при запуске.
-echo    2. В браузере нажмите Ctrl+F5, чтобы обновить страницу.
+echo    1. Start SwarmUI with launch-windows.bat.
+echo       SwarmUI rebuilds the extension automatically on start.
+echo       Запустите SwarmUI через launch-windows.bat - он сам
+echo       пересоберёт расширение при запуске.
+echo    2. In the browser press Ctrl+F5 to reload the page.
+echo       В браузере нажмите Ctrl+F5, чтобы обновить страницу.
+echo    To change the language later, run this installer again and choose [2].
+echo    Чтобы потом сменить язык, запустите установщик снова и выберите [2].
 echo  ============================================================
 echo.
+set "BACKUP="
 goto :menu
 
 :: ------------------------------------------------------------
-:: [2] Restore native SwarmUI
+:: [3] Restore native SwarmUI
 :: ------------------------------------------------------------
 :uninstall
 echo.
-echo  Будет удалена ТОЛЬКО папка расширения:
+echo  ONLY the extension folder will be moved to a backup:
+echo  Будет убрана ТОЛЬКО папка расширения (перенесена в резервную копию):
 echo    !TARGET!
-echo  ComfyUI, uv-окружение, модели, готовые изображения, промпты, настройки и все другие
-echo  расширения останутся полностью нетронутыми.
+echo  ComfyUI, the uv environment, models, images, prompts, settings and all other
+echo  extensions stay untouched. / Всё остальное останется нетронутым.
 echo.
 if not exist "!TARGET!\" (
+    echo  EnhancedSwarmUIUX is not installed - nothing to remove.
     echo  EnhancedSwarmUIUX не установлен - удалять нечего.
     echo.
     goto :menu
 )
 set "CONFIRM="
-set /p "CONFIRM=  Удалить EnhancedSwarmUIUX и вернуть нативный SwarmUI? (Y/N): "
+set /p "CONFIRM=  Remove EnhancedSwarmUIUX and restore native SwarmUI? / Удалить и вернуть нативный SwarmUI? (Y/N): "
 if /i "!CONFIRM!"=="Y" goto :do_uninstall
 if /i "!CONFIRM!"=="Д" goto :do_uninstall
-echo  Отменено. Ничего не удалено.
+echo  Cancelled. Nothing removed. / Отменено. Ничего не удалено.
 echo.
 goto :menu
 
 :do_uninstall
-echo  ВАЖНО: закройте SwarmUI перед удалением, если он сейчас запущен.
-rmdir /s /q "!TARGET!"
+echo  IMPORTANT: close SwarmUI first if it is running. / ВАЖНО: сначала закройте SwarmUI, если он запущен.
+set "STAMP=%DATE%_%TIME%"
+set "STAMP=!STAMP: =0!"
+set "STAMP=!STAMP::=-!"
+set "STAMP=!STAMP:/=-!"
+set "STAMP=!STAMP:.=-!"
+set "STAMP=!STAMP:,=-!"
+set "STAMP=!STAMP:\=-!"
+if not exist "!BACKUP_ROOT!\" mkdir "!BACKUP_ROOT!"
+move "!TARGET!" "!BACKUP_ROOT!\EnhancedSwarmUIUX_removed_!STAMP!" >nul
 if exist "!TARGET!\" (
-    echo  [ОШИБКА] Не удалось удалить папку. Закройте SwarmUI и попробуйте снова.
+    echo  [ERROR] Could not move the folder. Close SwarmUI and try again.
+    echo  [ОШИБКА] Не удалось убрать папку. Закройте SwarmUI и попробуйте снова.
     echo.
     goto :menu
 )
 call :mark_rebuild
 echo.
 echo  ============================================================
-echo    ГОТОВО: EnhancedSwarmUIUX удалён.
-echo    Запустите SwarmUI через launch-windows.bat - он пересоберётся
-echo    и вернётся к полностью нативному виду.
-echo    В браузере нажмите Ctrl+F5.
+echo    DONE: EnhancedSwarmUIUX removed (backup in extension_backups).
+echo    ГОТОВО: EnhancedSwarmUIUX удалён (копия в extension_backups).
+echo    Start SwarmUI with launch-windows.bat - it rebuilds and
+echo    returns to the fully native look. Then press Ctrl+F5.
+echo    Запустите SwarmUI через launch-windows.bat, затем Ctrl+F5.
 echo  ============================================================
 echo.
 goto :menu
@@ -218,6 +331,6 @@ exit /b 0
 
 :bye
 echo.
-echo  Выход.
+echo  Exit. / Выход.
 endlocal
 exit /b 0

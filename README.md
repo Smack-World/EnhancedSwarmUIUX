@@ -1,67 +1,50 @@
-# EnhancedSwarmUIUX v2.0.0
+# EnhancedSwarmUIUX v2.6.0
 
-Лёгкое расширение для [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) (by mcmonkeyprojects): единая тёмная тема в стиле ComfyUI, ускорение интерфейса и набор рабочих инструментов прямо над кнопкой `Generate` и в `Image History`.  
-Расширение не патчит ядро SwarmUI — добавляет только свои скрипты, стили и лёгкий WebAPI-эндпоинт.
+A lightweight, additive extension for [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) (by mcmonkeyprojects). It does not patch the SwarmUI core: it only adds its own scripts, styles and one small WebAPI endpoint.
 
-> **Скачать готовый релиз с установщиком:** [Latest Release (`v2.0.0`)](https://github.com/Smack-World/EnhancedSwarmUIUX/releases/latest)
+> **Download:** [Latest Release](https://github.com/Smack-World/EnhancedSwarmUIUX/releases/latest)
 
----
+![EnhancedSwarmUIUX v2.6.0 — Generate page, English + Russian](docs/showcase_v2.6.0.png)
 
-## Что нового в v2.0.0
+## What's new in v2.6.0 (since v2.0.0)
 
-### 1. Model Chain (Цепочка моделей)
-- Позволяет прогнать один промпт и текущие параметры через список выбранных моделей по очереди (по умолчанию выключена — `Generate` работает как обычно).
-- Для каждой модели в списке можно выбрать:
-  - **Не менять настройки** — зеркалирует левую панель SwarmUI и его дефолты;
-  - **Текущую связку (изменить…)** — подхватывает текущие `Sampler + Scheduler` с возможностью тут же подправить их руками;
-  - **Отдельную связку** или целый **шаблон связок** из `Sampler Chain`.
-- В списке рядом с кнопкой **`Автоподбор связок`** по умолчанию выбран пункт **`Не менять текущие настройки`** (`Keep current settings`) — он возвращает все модели в `Не менять настройки`. Ниже идут **`Авто (без шаблона)`** (`Auto (no template)`) и шаблоны `Sampler Chain`; сама кнопка **`Автоподбор связок`** всегда подбирает связки автоматически.
-- Опция **«Тот же в Refiner»** включена по умолчанию — выбранные `Sampler + Scheduler` автоматически применяются и к Refiner, если он активен.
-- Сид берётся из левой панели SwarmUI (`-1` = случайный на каждый кадр, фиксированный = честное A/B-сравнение моделей на одном сиде).
+- **Language option in the installer:** `[1] English only` or `[2] English + Russian`. The repository default is English only. Run the installer again and choose `[2] Change language` to switch later.
+- **Full English + Russian interface:** about 2,500 hand-written translations, including installed extensions. The English text stays, the Russian is shown next to it in smaller, softer text.
+- **Compact tabs:** the Russian tab label sits small under the English one, so the tabs fit in one row without a horizontal scrollbar.
+- **Unified prompt toolbar:** text-only, neutral buttons in one row (PE Enhance, Enhance Prompt, Magic Vision, Undo, settings).
+- **Restyled Feature Settings popup** (MagicPrompt) with bilingual tooltips.
+- **LoRA chip On/Off toggle:** one click pauses a selected LoRA (its weight is sent as 0), a second click restores the previous weight.
+- **Replace-prompt buttons (⤴)** in image metadata, to the right of the copy button at Prompt and Negative Prompt: replaces the main or negative prompt with the one from the image.
+- **Spacing fixes** in Utilities, the model selector and Server > Extensions.
+- The installer now **backs up** the existing extension folder to `<SWARMUI_FOLDER>\extension_backups\` instead of deleting it, and all installer messages are in English and Russian.
 
-### 2. Sampler Chain (Цепочка сэмплеров)
-- Взаимоисключающий режим с `Model Chain`: прогоняет один промпт на выбранной модели по списку связок `Sampler + Scheduler` (N связок = N генераций).
-- Встроены проверенные стартовые шаблоны (KREA 2 / Flow, Flux, Qwen, SDXL и др.), можно сохранять свои шаблоны, сбрасывать к базовым и собирать «Свой список» с чистого листа.
-- Кнопки **`+ Текущая связка`** и **`+ Из шаблонов`** добавляют новые строки наверх с подсветкой без случайных дублей; любую строку можно редактировать прямо на месте выпадающими списками `Sampler` и `Scheduler`, а кнопкой `⚡` — мгновенно применить пару в левую панель SwarmUI.
-- Все параметры (`model`, `sampler`, `scheduler`, refiner) штатно пишутся в метаданные изображений SwarmUI (`Reuse Parameters` и нативные `Presets` работают полностью).
+## Installation
 
-### 3. Image History: «Только сегодня» (`Today only`)
-- Переключатель **`Только сегодня` / `Вся библиотека`** в истории изображений.
-- Значительно облегчает работу SwarmUI на больших архивах за счёт уменьшения глубины сканирования базы: галерея открывается и листается намного быстрее, при этом полный архив всегда доступен в один клик.
-
-### 4. Массовое скачивание из History (`Скачать выбранные`)
-- Мультивыбор картинок в истории (плюс кнопка «Выбрать все») и массовое сохранение выбранных файлов одной кнопкой.
-- **Папку нужно указать только один раз** — браузер запоминает выбранную директорию и при всех следующих массовых сохранениях автоматически складывает файлы туда же (если браузер не разрешает запись в системную корневую папку вроде «Рабочий стол» или «Загрузки», автоматически срабатывает резервное скачивание файлов подряд).
-
-### 5. Image History: «Крупный предпросмотр» (`Large preview`)
-- Новый флажок **`Крупный предпросмотр`** в шапке History, сразу после **`Только сегодня`** (рядом с «Выбрать все»). По умолчанию выключен, состояние запоминается в браузере.
-- Когда включён, при наведении мыши на любую фотографию в History — в любом режиме отображения (Cards, Small/Big Cards, Thumbnails, Small/Big/Giant Thumbnails, List, Details List) — рядом появляется крупный предпросмотр в полном разрешении. Можно просто вести мышью по кадрам и смотреть их крупно, не открывая каждый кликом.
-- Предпросмотр не перехватывает мышь (`pointer-events: none`) и ставится с противоположной от курсора стороны экрана с запасом ~40 px, поэтому не мешает двигать мышь по соседним миниатюрам. Скрывается, когда курсор уходит с кадра, при прокрутке, клике, `Esc` или выключении флажка. Для видео и аудио показывается их превью-кадр.
-
-### 6. Промпт: «Вставить с заменой», «Вставить в позицию курсора», «Скопировать промпт» и «Очистить»
-- Внутри левого края поля промпта и поля негативного промпта появилась узкая вертикальная панель из четырёх равных частей. Её высота автоматически подстраивается под высоту поля (авто-рост, изменение размера, режим Split в Prompt Studio), а текст сдвинут вправо, поэтому кнопки его не перекрывают.
-- **Верхняя половинка (рубиновая) — `Вставить с заменой` (`Paste replace`)**: один клик заменяет весь текст поля текстом из буфера обмена. Если буфер пуст, текущий текст не стирается и появляется подсказка «Буфер обмена пуст».
-- **Вторая часть (синяя) — `Вставить в позицию курсора` (`Paste at cursor`)**: вставляет текст из буфера туда, где стоял курсор (или вместо выделенного фрагмента), остальной текст сохраняется. Запоминается последняя позиция курсора, даже если перед кликом вы переключались в другое окно; если курсор в поле ещё ни разу не ставили, текст добавляется в конец.
-- **Третья часть (бирюзовая) — `Скопировать промпт` (`Copy prompt`)**: одним кликом копирует весь текст этого поля в буфер обмена. Если поле пустое, появляется короткая подсказка «Поле пустое — копировать нечего». После успешного копирования кнопка на секунду показывает зелёную галочку.
-- **Нижняя часть (серая) — `Очистить промпт` (`Clear prompt`)**: одним кликом очищает всё поле. Если поле уже пустое, ничего не происходит. Очистку можно отменить через `Ctrl+Z`.
-- Обе вставки и очистку можно отменить через `Ctrl+Z`. После вставки, копирования или очистки нажатая часть на секунду показывает зелёную галочку. Если браузер запретил доступ к буферу обмена, появится понятная подсказка.
-
-### 7. Также в комплекте
-- **Prompt Studio** (режим Split / Float / новое окно) с быстрым переключением на [AI Pose Gallery](https://ai-pose-gallery.anhao.app/), [Brandon Library](https://github.com/Smack-World/Brandon-Library) или любой свой URL / локальный HTML. В режиме Split поля промпта и негатива плавно сжимаются, а кнопки аккуратно выстраиваются вертикально под `Generate`.
-- **Единая тёмная тема ComfyUI**, оптимизация производительности, быстрый ховер-зум превью, мгновенное визуальное удаление, группировка активных параметров (`Group Active / Ungroup`) и двуязычные подсказки (RU/EN).
+1. Download `EnhancedSwarmUIUX-v2.6.0-with-installer.zip` from [Releases](https://github.com/Smack-World/EnhancedSwarmUIUX/releases/latest) and unpack it.
+2. Run `Install_EnhancedSwarmUIUX.bat` (no admin rights needed). If it is not next to SwarmUI, drag the `<SWARMUI_FOLDER>` (the one with `launch-windows.bat`) into the window.
+3. Choose `[1]`, then the language. The installer copies the extension to `<SWARMUI_FOLDER>\src\Extensions\EnhancedSwarmUIUX` and marks it for rebuild.
+4. Start SwarmUI with `launch-windows.bat`, then press `Ctrl+F5` in the browser.
+5. `[3]` restores native SwarmUI (the extension folder is moved to the backup folder).
 
 ---
 
-## Установка (через `.bat`)
+## Русский
 
-1. Скачайте архив **`EnhancedSwarmUIUX-v2.0.0-with-installer.zip`** из [Releases](https://github.com/Smack-World/EnhancedSwarmUIUX/releases/latest) и распакуйте его (или положите `Install_EnhancedSwarmUIUX.bat` в `<ПАПКА_SWARMUI>`).
-2. Запустите **`Install_EnhancedSwarmUIUX.bat`** (права администратора не требуются).
-3. Если скрипт запущен не из папки SwarmUI, перетащите в окно папку `<ПАПКА_SWARMUI>` (ту, где лежит `launch-windows.bat`) и нажмите Enter.
-4. Выберите пункт установки — скрипт скопирует расширение в `<ПАПКА_SWARMUI>\src\Extensions\EnhancedSwarmUIUX` и выставит флаг пересборки `must_rebuild`.
-5. Перезапустите SwarmUI и обновите страницу в браузере (`Ctrl+F5`).
+Лёгкое расширение для SwarmUI, не патчит ядро.
 
----
+**Что нового в v2.6.0 (по сравнению с v2.0.0):**
+- Выбор языка в установщике: только английский или английский + русский (по умолчанию в репозитории — английский). Сменить язык можно позже, снова запустив установщик, пункт `[2]`.
+- Полный перевод интерфейса на русский рядом с английским (~2 500 строк, включая установленные расширения).
+- Компактные вкладки: русский мелким шрифтом под английским, без горизонтальной прокрутки.
+- Единая текстовая панель кнопок над промптом и обновлённое окно Feature Settings.
+- Переключатель On/Off на плашке выбранной LoRA (пауза = вес 0, повторное нажатие возвращает прежний вес).
+- Кнопки ⤴ в метаданных картинки справа от копирования: заменить основной или негативный промпт.
+- Поправлены отступы в Utilities, выборе модели и Server > Extensions.
+- Установщик сохраняет резервную копию прежней версии в `extension_backups`.
 
+Установка: распакуйте архив релиза, запустите `Install_EnhancedSwarmUIUX.bat`, выберите `[1]` и язык, запустите SwarmUI и нажмите `Ctrl+F5`.
+
+## Previous versions / Прежние версии
 ## Благодарности и лицензия
 
 - [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) — mcmonkeyprojects (MIT)

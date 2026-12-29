@@ -2575,3 +2575,893 @@ html.esux-comfy-theme .esux-hlp {
 #alt_negativeprompt_textbox {
     min-height: 92px;
 }
+
+/* ==========================================================================
+   v2.5.6-preview — Unified typography / button standard (ComfyUI style)
+   ComfyUI frontend (design-system theme.css, Dec 2026): body { font-family: Inter, Arial, sans-serif; }
+   Inter is already bundled locally by SwarmUI (wwwroot/fonts/Inter.woff2) — no CDN.
+   Tiers:  primary (Generate + arrow + Interrupt)  |  regular (bar buttons, metadata buttons, tabs)
+           compact (small toolbars, copy buttons)
+   ========================================================================== */
+:root {
+    --eux-font-ui: "Inter", Arial, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --eux-btn-font-size: 13px;
+    --eux-btn-font-weight: 500;
+    --eux-btn-line-height: 1.25;
+    --eux-btn-primary-font-size: 16px;
+    --eux-btn-primary-font-weight: 600;
+    --eux-btn-radius: 6px;
+    --eux-btn-pad-x: 10px;
+    --eux-tab-font-size: 14px;
+    --eux-tab-font-weight: 500;
+}
+
+/* Regular tier: SwarmUI buttons + our extension buttons */
+button.basic-button,
+a.basic-button,
+.basic-button,
+.btn,
+.nav-link,
+.dropdown-item,
+.current-image-buttons > button,
+.current-image-buttons > a,
+#eux-prompt-studio-trigger,
+.esux-mq-button,
+.esux-sc-button,
+.eux-btn {
+    font-family: var(--eux-font-ui) !important;
+}
+button.basic-button:not(.alt-prompt-buttons):not(.generate-button):not(.seed-button),
+a.basic-button,
+.current-image-buttons > button,
+.current-image-buttons > a,
+#eux-prompt-studio-trigger,
+.esux-mq-button,
+.esux-sc-button {
+    font-size: var(--eux-btn-font-size) !important;
+    font-weight: var(--eux-btn-font-weight) !important;
+    line-height: var(--eux-btn-line-height) !important;
+    letter-spacing: 0;
+}
+.current-image-buttons > button,
+.current-image-buttons > a {
+    padding: 4px var(--eux-btn-pad-x) !important;
+    border-radius: var(--eux-btn-radius) !important;
+    min-height: 28px;
+}
+#eux-prompt-studio-trigger,
+.esux-mq-button,
+.esux-sc-button {
+    border-radius: var(--eux-btn-radius) !important;
+}
+/* sub-labels (Russian under EN) on our bar buttons follow the same family, slightly smaller */
+.esux-mq-btn-main { font-size: var(--eux-btn-font-size); font-weight: var(--eux-btn-font-weight); }
+.esux-mq-btn-sub { font-family: var(--eux-font-ui); font-weight: 400; }
+
+/* Tabs */
+.nav-link {
+    font-size: var(--eux-tab-font-size);
+    font-weight: var(--eux-tab-font-weight);
+}
+
+/* Primary tier: Generate + dropdown arrow + Interrupt (bottom prompt bar) */
+.alt-prompt-buttons,
+button.generate-button {
+    font-family: var(--eux-font-ui) !important;
+    font-size: var(--eux-btn-primary-font-size) !important;
+    font-weight: var(--eux-btn-primary-font-weight) !important;
+    letter-spacing: 0;
+}
+.alt-prompt-buttons .eux-bi-ru { font-size: 0.8em; font-weight: 400; }
+
+/* Calmer primary action: muted slate with a subtle blue, graphite-like (ComfyUI style) */
+html.esux-comfy-theme #alt_generate_button,
+html.esux-comfy-theme #generate_button,
+html.esux-comfy-theme button.generate-button {
+    background-color: #2f4363 !important;
+    background-image: linear-gradient(180deg, #354b6e 0%, #2b3e5c 100%) !important;
+    border-color: #46618a !important;
+    color: #eef2f8 !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.esux-comfy-theme #alt_generate_button:hover,
+html.esux-comfy-theme #generate_button:hover,
+html.esux-comfy-theme button.generate-button:hover {
+    background-color: #38507a !important;
+    background-image: linear-gradient(180deg, #3e5884 0%, #33496c 100%) !important;
+    border-color: #5a79a8 !important;
+}
+html.esux-comfy-theme #alt_center_button {
+    background-color: #283850 !important;
+    background-image: none !important;
+    border-color: #46618a !important;
+    color: #dbe3ef !important;
+}
+html.esux-comfy-theme #alt_center_button:hover {
+    background-color: #314563 !important;
+}
+
+/* ==========================================================================
+   v2.5.6-preview — Breathing gap for inline framed elements inside text rows
+   (metadata chips, inline copy buttons, inline selects/inputs/toggles, ? popover buttons)
+   Rows grow slightly instead of frames touching the row edges.
+   ========================================================================== */
+.current-image-data {
+    line-height: 1.9;
+}
+.param_view_block {
+    margin-top: 2px;
+    margin-bottom: 2px;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+.image_compare_metadata_table .param_view_block {
+    margin-top: 1px;
+    margin-bottom: 1px;
+}
+.param_view_block .prompt-copy-button,
+.param_view_block button.basic-button {
+    margin-top: 1px;
+    margin-bottom: 1px;
+    vertical-align: middle;
+}
+/* Generate params: rows with label + inline control (number/seed/text/dropdown) */
+.auto-input.auto-input-flex,
+.auto-input.auto-slider-box {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+.auto-input .auto-input-qbutton,
+.input-group-header .auto-input-qbutton {
+    margin-top: 1px;
+    margin-bottom: 1px;
+}
+.auto-input-flex > input:not([type="range"]):not([type="checkbox"]),
+.auto-input-flex > select,
+.auto-input-flex > .select2-container,
+.auto-input-flex > button.basic-button:not(.seed-button) {
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+/* Settings pages (User / Server): rows built from labels + inline controls */
+.settings-container .auto-input,
+#usersettings_container .auto-input,
+#serversettings_container .auto-input {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+/* v2.5.6: the prompt/negative textareas have an implicit min-width (~150px); when the bar is squeezed by the
+   bilingual button labels they overflowed over the Generate button. Let them shrink with their wrapper. */
+#alt_prompt_region .alt_prompt_textboxes > textarea.alt_prompt_textbox {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+/* Our dock buttons: keep the bilingual label inside the fixed 158px width */
+#alt_prompt_region #eux-prompt-studio-trigger {
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   v2.5.6-preview — Selected-LoRA strip (#current_lora_list_view): ComfyUI-style chips + pause segment
+   Only colors / borders / font are changed; the author's inline layout, widths and heights stay.
+   ========================================================================== */
+#current_lora_list_view .preset-in-list {
+    font-family: var(--eux-font-ui, "Inter", Arial, sans-serif);
+    background-color: #1c1f26;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 6px;
+    color: #eceef2;
+    display: inline-flex;
+    align-items: stretch;
+    vertical-align: middle;
+    overflow: hidden;
+    padding-left: 0;            /* the pause segment takes over the left padding area */
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+#current_lora_list_view .preset-in-list:hover {
+    border-color: rgba(255, 255, 255, 0.20);
+    background-color: #21252d;
+}
+#current_lora_list_view .preset-in-list .lora-name {
+    align-self: center;
+    padding-left: 3px;
+    font-weight: 500;
+}
+#current_lora_list_view .preset-in-list .lora-weight-input,
+#current_lora_list_view .preset-in-list select {
+    align-self: center;
+    font-family: var(--eux-font-ui, "Inter", Arial, sans-serif);
+    background-color: #14161a;
+    color: #eceef2;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 4px;
+}
+#current_lora_list_view .preset-in-list .preset-remove-button {
+    align-self: center;
+    border-color: rgba(231, 76, 60, 0.55);
+    border-radius: 4px;
+    margin-right: 3px;
+}
+/* Pause/enable segment: far left, own narrow block, full chip height, slight inset */
+#current_lora_list_view .eux-lora-pause {
+    flex: 0 0 auto;
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    min-width: 13px;
+    margin: 2px 0 2px 1px;
+    padding: 0;
+    border: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 4px 0 0 4px;
+    background: transparent;
+    color: #c3c9d4;            /* opaque grey icon */
+    cursor: pointer;
+    line-height: 1;
+    box-sizing: border-box;
+}
+#current_lora_list_view .eux-lora-pause:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+}
+#current_lora_list_view .eux-lora-pause svg {
+    display: block;
+    opacity: 1;
+    pointer-events: none;
+}
+#current_lora_list_view .eux-lora-pause.eux-lora-pause-off {
+    color: #e0b15a;
+}
+@keyframes eux-lora-press {
+    0% { transform: scale(1); opacity: 1; }
+    40% { transform: scale(0.78); opacity: 0.55; }
+    100% { transform: scale(1); opacity: 1; }
+}
+#current_lora_list_view .eux-lora-pause.eux-lora-pause-press svg {
+    animation: eux-lora-press 0.24s ease-out;
+}
+/* Paused chip: visibly dimmed, weight kept visible */
+#current_lora_list_view .preset-in-list.eux-lora-paused {
+    opacity: 0.55;
+    border-style: dashed;
+    border-color: rgba(224, 177, 90, 0.45);
+}
+#current_lora_list_view .preset-in-list.eux-lora-paused .lora-name {
+    text-decoration: line-through;
+    text-decoration-color: rgba(224, 177, 90, 0.7);
+}
+#current_lora_list_view .preset-in-list.eux-lora-paused:hover {
+    opacity: 0.8;
+}
+/* Prompt Studio bar button: stack EN over RU (like Model Chain / Sampler Chain) so the bilingual label fits the fixed 158px */
+#alt_prompt_region #eux-prompt-studio-trigger {
+    flex-wrap: wrap;
+    align-content: center;
+    column-gap: 5px;
+    row-gap: 0;
+}
+#alt_prompt_region #eux-prompt-studio-trigger .eux-bi-en,
+#alt_prompt_region #eux-prompt-studio-trigger .eux-bi-ru {
+    flex: 0 0 auto;
+}
+#alt_prompt_region #eux-prompt-studio-trigger .eux-bi-ru {
+    flex-basis: 100%;
+    margin-left: 0;
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.15;
+}
+
+/* ==========================================================================
+   v2.5.6-fix — Generate bar: keep every button inside #alt_prompt_region when the
+   centre area gets narrow (right splitter dragged, Prompt Studio split, small window).
+   Container-relative: reacts to the region's own width, not the window width.
+   Wide  : prompt | Generate v x | Prompt Studio | Model Chain | Sampler Chain   (unchanged)
+   Narrow: prompt | Generate v x
+           prompt | Prompt Studio
+           prompt | Model Chain
+           prompt | Sampler Chain
+   ========================================================================== */
+#alt_prompt_region {
+    container-type: inline-size;
+    container-name: eux-genbar;
+}
+@container eux-genbar (max-width: 1010px) {
+    body:not(.small-window) #alt_prompt_region .alt_prompt_main_line {
+        flex-wrap: nowrap !important;
+        min-width: 0;
+    }
+    body:not(.small-window) #alt_prompt_region .alt_prompt_textboxes {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+    }
+    body:not(.small-window) #alt_prompt_region .alt-prompt-buttons-wrapper {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: stretch !important;
+        align-content: flex-start !important;
+        justify-content: flex-start !important;
+        gap: 4px 0 !important;
+        flex: 0 0 var(--eux-genbar-col, 232px) !important;
+        width: var(--eux-genbar-col, 232px) !important;
+        max-width: var(--eux-genbar-col, 232px) !important;
+        min-width: 0 !important;
+        box-sizing: border-box;
+    }
+    body:not(.small-window) #alt_prompt_region #alt_generate_button {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        width: auto !important;
+        white-space: nowrap;
+        padding-left: 6px !important;
+        padding-right: 6px !important;
+    }
+    body:not(.small-window) #alt_prompt_region #alt_center_button,
+    body:not(.small-window) #alt_prompt_region #alt_interrupt_button {
+        flex: 0 0 auto !important;
+    }
+    body:not(.small-window) #alt_prompt_region .eux-prompt-studio-btn,
+    body:not(.small-window) #alt_prompt_region .esux-mq-button,
+    body:not(.small-window) #alt_prompt_region .esux-sc-button {
+        flex: 0 0 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        align-self: stretch !important;
+        height: auto !important;
+        min-height: 2.1rem !important;
+        padding: 2px 8px !important;
+        justify-content: center !important;
+        overflow: hidden;
+    }
+    /* keep the bilingual sub-labels visible in the stacked column */
+    body:not(.small-window) #alt_prompt_region .esux-mq-btn-sub {
+        display: block !important;
+    }
+}
+
+/* v2.5.6-fix — Selected-LoRA strip: chips taller than the line box overlapped the next row when wrapped.
+   Lay the chips out as wrapping flex items with a small row gap; author chip sizes unchanged. */
+#current_lora_list_view {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 3px;
+    max-width: 100%;
+    vertical-align: middle;
+}
+#current_loras_wrapper {
+    max-width: 100%;
+}
+
+/* Extremely narrow centre (Prompt Studio split on smaller screens): the prompt boxes keep a sliver of
+   width (so the paste rail never spills over Generate) and the stacked column shrinks to what is left;
+   the Generate label wraps onto two lines (Generate / Генерация) so it stays readable. */
+@container eux-genbar (max-width: 352px) {
+    body:not(.small-window) #alt_prompt_region .alt_prompt_textboxes {
+        min-width: 50px !important;
+    }
+    body:not(.small-window) #alt_prompt_region .alt_prompt_textboxes > textarea.alt_prompt_textbox {
+        padding-right: 2px !important;
+    }
+    body:not(.small-window) #alt_prompt_region .alt-prompt-buttons-wrapper {
+        flex-basis: min(var(--eux-genbar-col, 232px), calc(100cqw - 112px)) !important;
+        width: min(var(--eux-genbar-col, 232px), calc(100cqw - 112px)) !important;
+        max-width: min(var(--eux-genbar-col, 232px), calc(100cqw - 112px)) !important;
+    }
+    body:not(.small-window) #alt_prompt_region #alt_generate_button {
+        white-space: normal !important;
+        font-size: 14px !important;
+        line-height: 1.15 !important;
+        padding-left: 3px !important;
+        padding-right: 3px !important;
+    }
+    body:not(.small-window) #alt_prompt_region #alt_generate_button .eux-bi-ru {
+        display: block;
+        margin-left: 0;
+        font-size: 0.78em;
+    }
+    body:not(.small-window) #alt_prompt_region .eux-prompt-studio-btn,
+    body:not(.small-window) #alt_prompt_region .esux-mq-button,
+    body:not(.small-window) #alt_prompt_region .esux-sc-button {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+}
+
+/* When SwarmUI enforces its 400px minimum centre width on a narrow window, the region can be wider than
+   its parent (.main-image-area, overflow hidden) and get clipped on the right. Never exceed the parent. */
+body:not(.small-window) #alt_prompt_region {
+    max-width: 100% !important;
+}
+
+/* Phone / small-window layout: SwarmUI uses its own grid (add + buttons on top, prompt boxes below).
+   The desktop flex rules above overrode that grid, so the prompt boxes ended up beside Generate and the
+   dock buttons ran off the right edge. Restore the author's grid and let the dock buttons wrap. */
+body.small-window #alt_prompt_region .alt_prompt_main_line {
+    display: grid !important;
+    flex-wrap: wrap !important;
+}
+body.small-window #alt_prompt_region .alt-prompt-buttons-wrapper {
+    flex-wrap: wrap !important;
+    row-gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+}
+body.small-window #alt_prompt_region .eux-prompt-studio-btn,
+body.small-window #alt_prompt_region .esux-mq-button,
+body.small-window #alt_prompt_region .esux-sc-button {
+    flex: 1 1 140px !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+/* ===== GB-88 audit fixes ===== */
+/* long translations: Russian on its own line, wraps, never overflows horizontally */
+.eux-bi-ru-block {
+    display: block;
+    margin-top: 2px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+}
+.eux-bi-ru { max-width: 100%; overflow-wrap: anywhere; }
+.eux-bi-welcome-ru { display: block; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; opacity: 0.75; }
+/* bilingual labels wrap inside narrow panels instead of overflowing */
+.auto-input-name, .header-label, .param_view_name, .input-group-header, label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+/* small consistent gaps between stacked framed controls */
+#utilities_tab input[type="text"], #utilities_tab input[type="number"], #utilities_tab input[type="date"],
+#utilities_tab input[type="datetime-local"], #utilities_tab select, #utilities_tab textarea,
+#utilities_tab input:not([type]) {
+    margin-top: 3px;
+    margin-bottom: 3px;
+}
+#utilities_tab label { margin-right: 4px; }
+#utilities_tab .card-body > div, #utilities_tab .card-text > div { margin-top: 2px; margin-bottom: 2px; }
+/* model selector at the bottom of the left panel: micro gap around the framed select */
+select.current_model_view.esux-current-model-framed {
+    margin: 2px 4px;
+}
+/* Server > Extensions: padding from window edges, actions column spacing */
+#Server-Extensions { padding: 10px 12px; box-sizing: border-box; }
+#Server-Extensions td:last-child, #Server-Extensions th:last-child { white-space: nowrap; }
+#Server-Extensions td button, #Server-Extensions td .basic-button, #Server-Extensions td a.btn {
+    margin: 2px 3px;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+
+/* ===== unified prompt toolbars ===== */
+.esux-prompt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 2px 0 4px 0;
+    max-width: 100%;
+    font-family: var(--eux-font-ui);
+}
+.esux-prompt-toolbar .esux-paste-rail {
+    position: static !important;
+    display: flex !important;
+    flex-direction: row !important;
+    width: auto !important;
+    height: auto !important;
+    left: auto !important;
+    top: auto !important;
+    gap: 4px;
+}
+.esux-prompt-toolbar .pe-enhance-bar {
+    position: static !important;
+    transform: none !important;
+    left: auto !important;
+    top: auto !important;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.esux-prompt-toolbar .magicprompt.prompt-buttons-container {
+    position: static !important;
+    transform: none !important;
+    left: auto !important;
+    top: auto !important;
+    padding-top: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: normal;
+    flex-wrap: wrap;
+}
+.esux-prompt-toolbar button,
+.esux-prompt-toolbar .esux-paste-half {
+    box-sizing: border-box;
+    height: 24px !important;
+    min-height: 24px !important;
+    min-width: 24px;
+    width: auto;
+    flex: 0 0 auto;
+    padding: 0 7px !important;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 1px solid var(--eux-border, rgba(148,163,184,0.35)) !important;
+    border-radius: 5px !important;
+    background: var(--eux-surface, rgba(255,255,255,0.04)) !important;
+    background-image: none !important;
+    color: var(--eux-text, inherit) !important;
+    font-family: var(--eux-font-ui) !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+    box-shadow: none !important;
+}
+.esux-prompt-toolbar button:hover { background: var(--eux-surface-hover, rgba(255,255,255,0.09)) !important; }
+.esux-prompt-toolbar .esux-paste-rail-ico { width: 15px; height: 15px; }
+#alt_prompt_textbox.esux-paste-rail-target.esux-toolbar-freed,
+#alt_negativeprompt_textbox.esux-paste-rail-target.esux-toolbar-freed {
+    padding-left: 6px !important;
+}
+/* + menu: keep width reasonable, RU under English */
+#popover_prompt_plus_menu .sui_popover_model_button .eux-bi-ru { display: block; margin-left: 0; }
+#popover_prompt_plus_menu { max-width: min(34rem, calc(100vw - 24px)); }
+#popover_prompt_plus_menu .sui_popover_model_button { white-space: normal; }
+
+
+/* ===== Unified text-only buttons above the positive prompt ===== */
+#alt_prompt_region .pe-enhance-bar {
+    gap: 6px !important;
+    align-items: center;
+    left: calc(2.5rem + 2px) !important;
+}
+#alt_prompt_region .magicprompt.prompt-buttons-container {
+    position: absolute !important;
+    left: var(--prompt-mp-left, calc(2.5rem + 2px)) !important;
+    top: var(--prompt-mp-top, 17px) !important;
+    right: auto !important;
+    transform: translateY(-50%) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: max-content;
+    z-index: 2;
+    white-space: nowrap;
+}
+#alt_prompt_region .magicprompt.prompt-buttons-container > .prompt-loading {
+    order: 10;
+    margin: 0 !important;
+}
+#alt_prompt_region .magicprompt.prompt-buttons-container > .prompt-loading:not(.active) { display: none !important; }
+#alt_prompt_region .magicprompt.prompt-buttons-container > .prompt-loading .dot { background: var(--eux-muted, #a0a6b8); }
+
+html body #alt_prompt_region :is(.pe-enhance-bar .pe-undo-button, .pe-enhance-bar .pe-enhance-button, .magicprompt.prompt-buttons-container .prompt-button, .magicprompt.prompt-buttons-container .prompt-settings-button) {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 26px !important;
+    min-height: 26px !important;
+    max-height: 26px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    background: #2b2f38 !important;
+    border: 1px solid #454b58 !important;
+    border-radius: 5px !important;
+    color: #e5e7ef !important;
+    font-family: var(--eux-font-ui, "Inter", Arial, sans-serif) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+    opacity: 1 !important;
+    transition: background-color .12s, border-color .12s;
+}
+html.esux-comfy-theme body #alt_prompt_region :is(.pe-enhance-bar .pe-undo-button, .pe-enhance-bar .pe-enhance-button, .magicprompt.prompt-buttons-container .prompt-button, .magicprompt.prompt-buttons-container .prompt-settings-button) {
+    background: var(--esux-bg-2) !important;
+    border-color: var(--esux-border-strong) !important;
+    color: var(--esux-text) !important;
+}
+html body #alt_prompt_region :is(.pe-enhance-bar .pe-undo-button, .pe-enhance-bar .pe-enhance-button, .magicprompt.prompt-buttons-container .prompt-button, .magicprompt.prompt-buttons-container .prompt-settings-button):hover:not(:disabled) {
+    background: #3a404c !important;
+    border-color: #687183 !important;
+    color: #ffffff !important;
+}
+html.esux-comfy-theme body #alt_prompt_region :is(.pe-enhance-bar .pe-undo-button, .pe-enhance-bar .pe-enhance-button, .magicprompt.prompt-buttons-container .prompt-button, .magicprompt.prompt-buttons-container .prompt-settings-button):hover:not(:disabled) {
+    background: var(--esux-bg-3) !important;
+    border-color: rgba(255,255,255,.28) !important;
+    color: #ffffff !important;
+}
+html body #alt_prompt_region :is(.pe-enhance-bar .pe-undo-button, .pe-enhance-bar .pe-enhance-button, .magicprompt.prompt-buttons-container .prompt-button, .magicprompt.prompt-buttons-container .prompt-settings-button):active:not(:disabled) { background: #2f4363 !important; }
+html body #alt_prompt_region :is(.pe-enhance-bar .pe-undo-button, .pe-enhance-bar .pe-enhance-button, .magicprompt.prompt-buttons-container .prompt-button, .magicprompt.prompt-buttons-container .prompt-settings-button):focus-visible {
+    outline: 1px solid #60a5fa;
+    outline-offset: 1px;
+}
+html body #alt_prompt_region :is(.pe-enhance-bar .pe-undo-button, .pe-enhance-bar .pe-enhance-button, .magicprompt.prompt-buttons-container .prompt-button, .magicprompt.prompt-buttons-container .prompt-settings-button):disabled { opacity: .45 !important; cursor: default; }
+#alt_prompt_region :is(.pe-enhance-bar, .magicprompt.prompt-buttons-container) button :is(img, svg, i) { display: none !important; }
+html body #alt_prompt_region .magicprompt.prompt-buttons-container .prompt-settings-button {
+    width: 26px !important;
+    min-width: 26px !important;
+    padding: 0 !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    color: #c3c8d2 !important;
+    filter: grayscale(1);
+}
+
+/* ===== MagicPrompt Feature Settings popup ===== */
+html body .magicprompt.prompt-settings-panel {
+    box-sizing: border-box;
+    width: 380px !important;
+    max-width: calc(100vw - 16px) !important;
+    background: var(--eux-surface, #24262e) !important;
+    border: 1px solid var(--eux-border, #3e4250) !important;
+    border-radius: 10px !important;
+    color: var(--eux-text, #e5e7ef) !important;
+    box-shadow: 0 14px 36px rgba(0,0,0,.55) !important;
+    font-family: var(--eux-font-ui, "Inter", Arial, sans-serif) !important;
+    font-size: 13px !important;
+    line-height: 1.4;
+    white-space: normal;
+}
+html body .magicprompt.prompt-settings-panel * {
+    box-sizing: border-box;
+    font-family: var(--eux-font-ui, "Inter", Arial, sans-serif) !important;
+}
+html body .magicprompt.prompt-settings-panel .settings-panel-header {
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--eux-surface-hover, #2f323d) !important;
+    border-bottom: 1px solid var(--eux-border, #3e4250) !important;
+}
+html body .magicprompt.prompt-settings-panel .settings-panel-header h3 {
+    color: var(--eux-text, #e5e7ef) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+}
+html body .magicprompt.prompt-settings-panel .panel-close-btn {
+    width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent !important;
+    color: var(--eux-muted, #a0a6b8) !important;
+    opacity: 1;
+}
+html body .magicprompt.prompt-settings-panel .panel-close-btn:hover {
+    background: var(--eux-surface, #24262e) !important;
+    border-color: var(--eux-border, #3e4250);
+    color: var(--eux-text, #e5e7ef) !important;
+}
+html body .magicprompt.prompt-settings-panel .settings-panel-body { padding: 12px; }
+html body .magicprompt.prompt-settings-panel .feature-setting label {
+    color: var(--eux-text, #e5e7ef) !important;
+    font-size: 13px;
+    font-weight: 500;
+    margin-right: 0;
+}
+html body .magicprompt.prompt-settings-panel .feature-select {
+    width: 100%;
+    min-height: 30px;
+    padding: 5px 28px 5px 8px;
+    background-color: var(--eux-surface-hover, #2f323d) !important;
+    border: 1px solid var(--eux-border, #3e4250) !important;
+    border-radius: 6px !important;
+    color: var(--eux-text, #e5e7ef) !important;
+    font-size: 13px;
+    color-scheme: dark;
+}
+html body .magicprompt.prompt-settings-panel .feature-select:focus {
+    outline: none;
+    border-color: var(--eux-active-border, #60a5fa) !important;
+    box-shadow: 0 0 0 1px rgba(96,165,250,.25);
+}
+html body .magicprompt.prompt-settings-panel .feature-select option {
+    background-color: var(--eux-surface, #24262e);
+    color: var(--eux-text, #e5e7ef);
+}
+html body .magicprompt.prompt-settings-panel .setting-description {
+    margin-top: 5px;
+    color: var(--eux-muted, #a0a6b8) !important;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+html.esux-comfy-theme body .magicprompt.prompt-settings-panel {
+    background: var(--esux-bg-1) !important;
+    border-color: var(--esux-border-strong) !important;
+}
+
+/* ===== MagicPrompt Vision: title, Auto Caption and Upload no longer overlap ===== */
+html body .magicprompt #vision_section .section-header {
+    display: flex !important;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 4px 10px;
+    height: auto !important;
+    min-height: 40px;
+    padding: 5px 10px;
+    box-sizing: border-box;
+    font-family: var(--eux-font-ui, "Inter", Arial, sans-serif);
+}
+html body .magicprompt #vision_section .section-header > .text-center {
+    order: 0;
+    flex: 1 0 100%;
+    position: static !important;
+    min-width: 0;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: normal;
+}
+html body .magicprompt #vision_section .section-header > .form-check {
+    order: 1;
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0 !important;
+    font-size: 12px;
+    white-space: normal;
+}
+html body .magicprompt #vision_section .section-header > #upload_image_button {
+    order: 2;
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    flex: 0 0 auto;
+    margin: 0 0 0 auto !important;
+    min-height: 26px;
+    padding: 2px 10px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+}
+html body .magicprompt #vision_section #image_upload_area,
+html body .magicprompt #vision_section #image_preview_container {
+    top: var(--vision-header-height, 68px) !important;
+}
+
+/* ===== LoRA chips: wider, clearly visible play/pause segment on the left ===== */
+html body #current_lora_list_view .preset-in-list > .eux-lora-pause {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    align-self: stretch !important;
+    margin: 2px 5px 2px 2px !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    gap: 2px;
+    border: none !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--emphasis, #3b82f6) 10%, transparent) !important;
+    color: var(--emphasis, #3b82f6) !important;
+    opacity: 1 !important;
+}
+html body #current_lora_list_view .preset-in-list > .eux-lora-pause:hover {
+    background: color-mix(in srgb, var(--emphasis, #3b82f6) 22%, transparent) !important;
+    color: var(--emphasis, #3b82f6) !important;
+}
+html body #current_lora_list_view .preset-in-list > .eux-lora-pause svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+    color: var(--emphasis, #3b82f6) !important;
+    fill: currentColor;
+    filter: brightness(1.15);
+}
+/* Dim the paused chip's contents while keeping its play/pause icon fully visible. */
+html body #current_lora_list_view .preset-in-list.eux-lora-paused {
+    opacity: 1;
+    background-color: #17191e;
+}
+html body #current_lora_list_view .preset-in-list.eux-lora-paused > :not(.eux-lora-pause) {
+    opacity: .55;
+}
+html body #current_lora_list_view .preset-in-list.eux-lora-paused:hover > :not(.eux-lora-pause) {
+    opacity: .8;
+}
+
+/* Tiny state caption beside the play/pause icon. */
+html body #current_lora_list_view .preset-in-list > .eux-lora-pause .eux-lora-pause-label {
+    display: block;
+    flex: 0 0 auto;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10px !important;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    text-transform: none !important;
+    white-space: nowrap;
+    color: var(--emphasis, #3b82f6) !important;
+    filter: brightness(1.15);
+    pointer-events: none;
+}
+
+/* ===== GB-88: bilingual tab labels stacked to save horizontal space ===== */
+:is(#toptablist .nav-link, .nav-tabs .nav-link, .nav-pills .nav-link, [role="tablist"] [role="tab"]):not(:is(.dropdown-menu *, .dropdown-toggle)):has(.eux-bi-ru, .eux-ru-sub) {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+}
+html body.small-window :is(#toptablist .nav-link, .nav-tabs .nav-link, .nav-pills .nav-link, [role="tablist"] [role="tab"]):not(:is(.dropdown-menu *, .dropdown-toggle)):has(.eux-bi-ru, .eux-ru-sub) {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+}
+.swarm-gen-tab-subnav > .nav-item > .nav-link:has(.eux-bi-ru, .eux-ru-sub) {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 0 !important;
+    text-align: center !important;
+}
+:is(#toptablist .nav-link, .nav-tabs .nav-link, .nav-pills .nav-link, [role="tablist"] [role="tab"]) > .translate:has(.eux-bi-ru, .eux-ru-sub) {
+    display: block !important;
+}
+:is(#toptablist .nav-link, .nav-tabs .nav-link, .nav-pills .nav-link, [role="tablist"] [role="tab"]):not(:is(.dropdown-menu *, .dropdown-toggle)) :is(.eux-bi-ru, .eux-ru-sub):not(:is(.dropdown-menu *)) {
+    display: block !important;
+    flex: 0 0 100% !important;
+    font-size: 0.68em !important;
+    line-height: 1.05 !important;
+    opacity: 0.8 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: inherit !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+}
+:is(#toptablist, .swarm-gen-tab-subnav):has(.eux-bi-ru, .eux-ru-sub) {
+    height: auto !important;
+    max-height: none !important;
+    align-items: stretch !important;
+}
+
+/* Metadata: copy and replace buttons stay together at the right edge. */
+.current-image-data .param_view_block .eux-meta-prompt-actions {
+    float: right;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: column;
+    align-items: stretch;
+    gap: 2px;
+    margin-left: 3px;
+    vertical-align: middle;
+}
+.current-image-data .param_view_block .eux-meta-prompt-actions > button.prompt-copy-button {
+    float: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box;
+    text-align: center;
+}

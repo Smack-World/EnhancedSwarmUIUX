@@ -33,19 +33,22 @@ public class EnhancedSwarmUIUXExtension : Extension
     /// <inheritdoc/>
     public override void OnPreInit()
     {
-        Version = "2.5.5-preview";
+        Version = "2.6.0";
         ExtensionAuthor = "Community";
         Description = "Additive UX, ComfyUI Unified Dark Theme & Performance suite for SwarmUI: ComfyUI dark graphite palette, smooth-scroll render containment, optimistic instant image delete, Smart ComfyUI Paths & Auto-Scan, Group Active / Ungroup, Multi-Select Native Delete, Hover Preview Zoom, Bilingual EN/RU labels, and Split/Pop-out Prompt Studio.";
         License = "MIT";
         Tags = ["ui", "ux", "presets", "history", "paths"];
 
         StyleSheetFiles.Add("Assets/enhanced_ux.css");
+        ScriptFiles.Add("Assets/eux_lang.js"); // v2.6.0 language setting: must load before enhanced_ux_core.js
         ScriptFiles.Add("Assets/enhanced_ux_core.js");
         ScriptFiles.Add("Assets/enhanced_ux_paths.js");
         ScriptFiles.Add("Assets/enhanced_ux_trash.js");
         ScriptFiles.Add("Assets/enhanced_ux_preview.js");
         ScriptFiles.Add("Assets/enhanced_ux_groups.js");
+        ScriptFiles.Add("Assets/enhanced_ux_bilingual_dict.js");
         ScriptFiles.Add("Assets/enhanced_ux_bilingual.js");
+        ScriptFiles.Add("Assets/enhanced_ux_lorapause.js");
         ScriptFiles.Add("Assets/enhanced_ux_promptstudio.js");
         ScriptFiles.Add("Assets/enhanced_ux_perf.js");
         ScriptFiles.Add("Assets/enhanced_ux_historyscope.js");
@@ -58,7 +61,7 @@ public class EnhancedSwarmUIUXExtension : Extension
     public override void OnInit()
     {
         API.RegisterAPICall(EnhancedUXScanModelPaths, false, Permissions.ReadServerSettings);
-        Logs.Init("[EnhancedSwarmUIUX] Initialized v2.5.5-preview (1 WebAPI endpoint registered).");
+        Logs.Init("[EnhancedSwarmUIUX] Initialized v2.6.0 (1 WebAPI endpoint registered).");
     }
 
     // =========================================================================

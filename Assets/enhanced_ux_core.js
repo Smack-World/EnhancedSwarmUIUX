@@ -41,7 +41,7 @@
             deletePartialToast: 'Удалено: {ok}, ошибок: {fail}',
             deleteRestoredToast: 'Не удалось удалить изображение — карточка восстановлена ({err})',
             // Module 5: Prompt Studio
-            promptStudio: 'Prompt Studio',
+            promptStudio: 'Студия промптов',
             pasteToPrompt: 'Вставить в Prompt',
             popoutWindow: 'Отдельное окно',
             openInNewTab: 'Открыть в новой вкладке',
@@ -181,6 +181,15 @@
     }
 
     const config = loadConfig();
+
+    // v2.6.0: language is chosen at install time (Assets/eux_lang.js -> window.EUX_LANG).
+    // 'en' = English only, 'en-ru' = English + Russian. If the file is not loaded (older build
+    // before a restart), keep the previous behaviour.
+    (function applyInstallLanguage() {
+        const v = String(window.EUX_LANG || '').trim().toLowerCase();
+        if (v === 'en') config.lang = 'en';
+        else if (v === 'en-ru' || v === 'ru' || v === 'en+ru') config.lang = 'ru';
+    })();
     const listeners = new Set();
 
     function applyRootFlags() {
@@ -444,4 +453,109 @@
         else run();
     }
     esuxScheduleFallbackLoader();
+})();
+
+/* Metadata: replace the main prompt or negative prompt from the current image. */
+(function () {
+    'use strict';
+    if (window.__euxMetadataPaste) return;
+    window.__euxMetadataPaste = true;
+    const COPY = 'button.prompt-copy-button:not(.eux-meta-paste-button)';
+
+    // Read exactly the literal that the native copy button passes to copyText.
+    function readCopyText(copy) {
+        const s = copy.getAttribute('onclick') || '';
+        const prefix = "copyText('";
+        if (!s.startsWith(prefix)) return null;
+        let result = '';
+        for (let i = prefix.length; i < s.length; i++) {
+            const ch = s[i];
+            if (ch === '\\') {
+                if (++i >= s.length) return null;
+                const n = s[i];
+                if (n === 'n') result += '\n';
+                else if (n === 'r') result += '\r';
+                else if (n === 't') result += '\t';
+                else if (n === '\\' || n === "'" || n === '"') result += n;
+                else return null;
+            } else if (ch === "'") {
+                return s[i + 1] === ')' ? result : null;
+            } else result += ch;
+        }
+        return null;
+    }
+
+    function enhance(copy) {
+        if (!copy.isConnected) return;
+        const block = copy.closest('.current-image-data .param_view_block');
+        if (!block || block.closest('.image_compare_metadata, .image_compare_metadata_table')) return;
+        const label = Array.from(block.children).find(c => c.classList.contains('param_view_name'));
+        if (!label) return;
+        const clone = label.cloneNode(true);
+        clone.querySelectorAll('.eux-bi-ru').forEach(e => e.remove());
+        const name = clone.textContent.trim().replace(/:$/, '').trim().toLowerCase();
+        const negative = name === 'negative prompt' || name === 'negativeprompt';
+        if (!negative && !['prompt', 'original prompt', 'interpreted prompt'].includes(name)) return;
+
+        let group = copy.parentElement;
+        if (group.classList.contains('eux-meta-prompt-actions')) {
+            const existing = group.querySelectorAll('.eux-meta-paste-button');
+            for (let i = 1; i < existing.length; i++) existing[i].remove();
+            if (existing.length) return;
+        }
+        const enOnly = !!(window.SwarmEnhancedUX && window.SwarmEnhancedUX.config && window.SwarmEnhancedUX.config.lang === 'en');
+        const tip = negative
+            ? (enOnly ? 'Replace negative prompt with this' : 'Replace negative prompt with this / Заменить негативный промпт этим')
+            : (enOnly ? 'Replace main prompt with this' : 'Replace main prompt with this / Заменить основной промпт этим');
+        const paste = document.createElement('button');
+        paste.type = 'button';
+        paste.className = 'basic-button prompt-copy-button eux-meta-paste-button';
+        paste.title = tip;
+        paste.setAttribute('aria-label', tip);
+        paste.dataset.pretranslated = tip;
+        paste.textContent = '\u2934';
+
+        // Native copy buttons float right. A shared wrapper keeps both together
+        // and preserves the visual order: Copy on the left, Replace on the right.
+        if (!group.classList.contains('eux-meta-prompt-actions')) {
+            const wrapper = document.createElement('span');
+            wrapper.className = 'eux-meta-prompt-actions';
+            group.insertBefore(wrapper, copy);
+            wrapper.appendChild(copy);
+            group = wrapper;
+        }
+        group.appendChild(paste);
+        paste.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const text = readCopyText(copy);
+            const target = document.getElementById(negative ? 'alt_negativeprompt_textbox' : 'alt_prompt_textbox');
+            if (text === null || !target || target.disabled || target.readOnly) return;
+            target.value = text;
+            target.dispatchEvent(new Event('input', { bubbles: true }));
+            target.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+
+    function scan(node) {
+        if (!node || node.nodeType !== 1) return;
+        if (node.matches(COPY)) enhance(node);
+        if (node.firstElementChild) node.querySelectorAll(COPY).forEach(enhance);
+    }
+    function start() {
+        scan(document.documentElement);
+        new MutationObserver(function (mutations) {
+            for (const m of mutations) {
+                for (const n of m.addedNodes) {
+                    if (n.nodeType === 1 && n.isConnected && !n.classList.contains('eux-bi-ru')) scan(n);
+                }
+                for (const n of m.removedNodes) {
+                    if (n.nodeType === 1 && n.classList.contains('eux-meta-paste-button') &&
+                        m.target.isConnected && m.target.matches('.param_view_block, .eux-meta-prompt-actions')) scan(m.target);
+                }
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+    else start();
 })();
