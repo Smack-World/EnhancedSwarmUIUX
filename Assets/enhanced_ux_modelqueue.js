@@ -82,7 +82,7 @@
         allMissing: { en: 'All models in the chain are missing — nothing to generate.', ru: 'Все модели в цепочке отсутствуют — генерировать нечего.' },
         skippedFailed: { en: 'Skipped model after an error: {name}', ru: 'Пропущена модель из-за ошибки: {name}' },
         modelMissing: { en: 'Model not found: {m}', ru: 'Модель не найдена: {m}' },
-        close: { en: 'Close', ru: 'Закрыть' },
+        close: { en: 'Close', ru: 'Close' },
         title: { en: 'Model Queue — run one prompt through several models', ru: 'Очередь моделей — прогон одного промпта через несколько моделей' },
         offHint: { en: 'Scenario is off: Generate works as usual.', ru: 'Сценарий выключен: Generate работает как обычно.' },
         playStart: { en: '▶ Play', ru: '▶ Старт' },

@@ -108,7 +108,8 @@
     const SKIP_CLOSEST = 'script, style, textarea, select, option, code, pre, svg, .eux-bi-ru, .eux-bi-en, ' +
         '[id^="eux-"], [id^="esux-"], [id^="esux_"], .model-block, .model-list, .browser-list-entry, ' +
         '.preset-block, .autocomplete-dropdown, .ui-autocomplete, .select2-container, .log-data, #server_logs_container, ' +
-        '.current-image-data .param_view:not(.param_view_name), .toast-body';
+        '.current-image-data .param_view:not(.param_view_name), .toast-body, ' +
+        '.image_fullview_modal_close'; // v2.6.0: keep "1/0 [Close]" in the image viewer original English
     // Classes the extension puts on native SwarmUI containers (not extension-owned UI).
     const NATIVE_MODIFIER = new Set(['eux-groups-flex', 'esux-comfy-theme', 'esux-perf-mode', 'esux-fast-delete',
         'eux-lang-ru', 'eux-lang-en', 'esux-paste-rail-target', 'esux-current-model-framed', 'esux-current-model-cell',
@@ -458,8 +459,8 @@
         const panel = document.querySelector('.magicprompt.prompt-settings-panel');
         if (!panel) return;
         const close = panel.querySelector('.panel-close-btn');
-        setPromptTip(close, UX.config.lang === 'ru' ? 'Close\n\n— Закрыть' : 'Close');
-        if (close && !close.hasAttribute('aria-label')) close.setAttribute('aria-label', UX.config.lang === 'ru' ? 'Close / Закрыть' : 'Close');
+        setPromptTip(close, 'Close');
+        if (close && !close.hasAttribute('aria-label')) close.setAttribute('aria-label', 'Close');
         const tips = [
             ['#enhance-prompt-select', 'Choose which instruction set to use when enhancing prompts', 'Выберите набор инструкций, по которым будет улучшаться промпт'],
             ['#magic-vision-select', 'Choose which instruction set to use for image analysis', 'Выберите набор инструкций для анализа изображения']

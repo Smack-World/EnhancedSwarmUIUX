@@ -54,8 +54,6 @@ Clear Selected Tool	Сбросить выбранный инструмент
 Open Empty Image Editor	Открыть пустой редактор изображений
 Show Prompt Tokenization	Показать токенизацию промпта
 Your password was set by an admin, and you haven't yet changed it! Please go to the User Tab, then click "Change Password".	Ваш пароль задал администратор, и вы его ещё не меняли! Откройте вкладку User и нажмите «Change Password».
-[Close]	[Закрыть]
-Close	Закрыть
 Cancel	Отмена
 Save	Сохранить
 Add	Добавить
@@ -77,8 +75,6 @@ Next	Далее
 Previous	Назад
 Retry	Повторить
 Back	Назад
-Yes	Да
-No	Нет
 All	Все
 all	все
 Loading...	Загрузка...
@@ -961,7 +957,6 @@ center-top	сверху по центру
 top-left	сверху слева
 top-right	сверху справа
 Hex:	Hex:
-Okay	ОК
 # ===== Server tab =====
 !! You have an old version of this extension installed. It has been replaced by a new repo. Please uninstall, restart, then reinstall. See the README for any extension-specific instructions. !!	!! Установлена старая версия этого расширения, у него теперь новый репозиторий. Удалите расширение, перезапустите SwarmUI и установите заново. Особые указания для расширения смотрите в его README. !!
 (Alternately, you can manually submit and edit the content first via this link	(Или можно сначала вручную отправить и отредактировать содержимое по этой ссылке

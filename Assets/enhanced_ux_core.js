@@ -88,7 +88,7 @@
             cancel: 'Отмена',
             confirm: 'Подтвердить',
             save: 'Сохранить',
-            close: 'Закрыть',
+            close: 'Close',
             delete: 'Удалить',
             edit: 'Изменить'
         },
