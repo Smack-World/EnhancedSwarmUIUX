@@ -3591,3 +3591,52 @@ html.esux-comfy-theme .esux-paste-rail .esux-paste-half:focus-visible {
     overflow: visible !important;
 }
 #popover_hartsy_workspaces_menu .sui_popover_model_button { white-space: nowrap !important; }
+
+
+/* Move top notifications into the space after the top tabs; preserve their appearance. */
+@supports (position-area: center) {
+    #toptablist > .nav-item:not(.ms-auto) {
+        anchor-name: --eux-top-tabs;
+    }
+    #toptablist {
+        anchor-name: --eux-top-tablist;
+    }
+    html body:has(> #toptablist):not(.small-window) > .top-status-bar-wrapper {
+        position: absolute !important;
+        inset: auto;
+        top: anchor(--eux-top-tablist top);
+        bottom: anchor(--eux-top-tablist bottom);
+        left: calc(anchor(--eux-top-tabs right) + 10px);
+        /* Quick Tools is fixed to the right; leave room for the button. */
+        right: 210px;
+        width: auto !important;
+        max-width: none !important;
+        min-width: 0;
+        height: auto;
+        display: block;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 20;
+    }
+    html body:has(> #toptablist:has(.eux-bi-ru)):not(.small-window) > .top-status-bar-wrapper {
+        right: 380px;
+    }
+    html body:has(> #toptablist):not(.small-window) > .top-status-bar-wrapper:hover {
+        display: block;
+    }
+    html body:has(> #toptablist):not(.small-window) #top_status_bar.top-status-bar {
+        position: absolute;
+        inset: 0 auto auto 0;
+        box-sizing: border-box !important;
+        width: max-content !important;
+        max-width: 100% !important;
+        min-width: 0;
+        padding-left: 0;
+        white-space: nowrap !important;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    html body:has(> #toptablist):not(.small-window) #top_status_bar .eux-bi-ru {
+        display: inline !important;
+    }
+}
