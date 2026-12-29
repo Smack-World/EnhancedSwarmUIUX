@@ -30,7 +30,6 @@ VAEs	VAE
 Current LoRAs	Текущие LoRA
 Current presets	Текущие пресеты
 Model	Модель
-Image	Изображение
 Video	Видео
 Audio	Аудио
 Filter parameters...	Фильтр параметров...
@@ -923,7 +922,6 @@ CLIP-Seg (Match by prompting)	CLIP-Seg (поиск по текстовому о�
 Text Match is required when using CLIP-Seg	При использовании CLIP-Seg нужно указать текст для поиска
 Text to match against in the image	Текст, по которому ищется область на изображении
 # ===== Image editor =====
-+Mask	+Маска
 Close the Image Editor	Закрыть редактор изображений
 Delete Layer	Удалить слой
 New Image Layer	Новый слой изображения
@@ -2570,4 +2568,39 @@ Vision (Default)	Анализ изображения (по умолчанию)
 Chat (Default)	Чат (по умолчанию)
 Caption (Default)	Описание изображения (по умолчанию)
 Undo	Отмена
+# ===== Workspaces extension (v2.6.0) =====
+Workspaces	Рабочие пространства
+A workspace saves your whole Generate tab so you can switch setups in one step: every setting, which settings and groups are switched on, and which presets are active. Choosing one replaces what you have now. It is not a merge like a preset.	Рабочее пространство сохраняет всю вкладку Generate, чтобы можно было переключать наборы настроек одним шагом: все параметры, какие параметры и группы включены и какие пресеты активны. При выборе пространства текущие настройки заменяются. Это не слияние, как у пресета.
+Dropdown	Выпадающий список
+choose a saved workspace to load it.	выберите сохранённое рабочее пространство, чтобы загрузить его.
+store your current settings in the selected workspace. With none selected, it asks for a name and creates one. Shortcut: Shift+S.	сохраняет текущие настройки в выбранное рабочее пространство. Если ничего не выбрано, спросит имя и создаст новое. Горячая клавиша: Shift+S.
+your settings differ from the saved workspace. Save keeps the changes. Choosing another workspace or Reload Saved Version throws them away, after asking.	настройки отличаются от сохранённого рабочего пространства. Save сохраняет изменения. Если выбрать другое пространство или Reload Saved Version, изменения будут отброшены, но сначала появится вопрос.
+Save As New Workspace	Сохранить как новое рабочее пространство
+copy your current settings into a new workspace, leaving the selected one as it is.	копирует текущие настройки в новое рабочее пространство, а выбранное оставляет без изменений.
+Reload Saved Version	Перезагрузить сохранённую версию
+discard your unsaved changes and go back to the saved settings.	отбрасывает несохранённые изменения и возвращает сохранённые настройки.
+Rename Workspace	Переименовать рабочее пространство
+change its name.	меняет его название.
+Star Workspace	Добавить в избранное
+mark it as a favorite, so it is listed first in the dropdown, under Starred.	помечает пространство как избранное, чтобы оно было в начале списка, в разделе Starred.
+Unstar Workspace	Убрать из избранного
+Load Part of Workspace	Загрузить часть рабочего пространства
+apply only some parts of a workspace (for example just the model, or just one group) and leave everything else as it is.	применяет только выбранные части рабочего пространства (например, только модель или только одну группу), а всё остальное оставляет как есть.
+Delete Workspace	Удалить рабочее пространство
+remove the saved workspace. Your current settings stay as they are.	удаляет сохранённое рабочее пространство. Текущие настройки остаются как есть.
+Save the current settings as a new workspace, keeping this one as it is	Сохранить текущие настройки как новое рабочее пространство, не меняя это
+Throw away unsaved changes and load the latest saved version of this workspace	Отбросить несохранённые изменения и загрузить последнюю сохранённую версию этого рабочего пространства
+Starred workspaces are listed first	Избранные рабочие пространства показываются первыми
+Load only some parts of a workspace and leave everything else as it is	Загрузить только некоторые части рабочего пространства, а всё остальное оставить как есть
+Delete this workspace. Your current settings stay as they are	Удалить это рабочее пространство. Текущие настройки останутся как есть
+No workspace	Без рабочего пространства
+Other workspaces	Другие рабочие пространства
+Choose a workspace to load	Выберите рабочее пространство для загрузки
+More workspace actions	Другие действия с рабочими пространствами
+The settings differ from the saved workspace	Настройки отличаются от сохранённого рабочего пространства
+Save the current settings (Shift+S)	Сохранить текущие настройки (Shift+S)
+Save the current settings as a new workspace (Shift+S)	Сохранить текущие настройки как новое рабочее пространство (Shift+S)
+Save the current settings to this workspace (Shift+S)	Сохранить текущие настройки в это рабочее пространство (Shift+S)
+Name for the new workspace:	Название нового рабочего пространства:
+New name for this workspace:	Новое название этого рабочего пространства:
 `;

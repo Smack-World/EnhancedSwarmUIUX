@@ -646,6 +646,68 @@
         for (let i = 0; p && i < 3; i++, p = p.parentElement) if (p.hasAttribute && p.hasAttribute('title')) handleAttr(p);
     }
 
+
+    // ------------------------------------------------------------------ v2.6.0: rich help popovers without .translate wrappers
+    // (e.g. the Workspaces "?" help: <b> labels, text and <br>-separated lines). Each <br>-separated line gets its
+    // Russian translation as a block right under it; "Label: text" lines are translated label and text separately.
+    function translateRichHelp(pop) {
+        if (!pop || UX.config.lang !== 'ru') return;
+        if (pop.querySelector('.translate')) return;
+        if (pop.querySelector('.eux-bi-ru[data-eux-rich="1"]')) return;
+        if (!pop.matches('.sui-info-popover')) return;
+        const lines = [[]];
+        for (const n of Array.from(pop.childNodes)) {
+            if (n.nodeType === 1 && n.tagName === 'BR') { lines.push([]); continue; }
+            lines[lines.length - 1].push(n);
+        }
+        for (const line of lines) {
+            if (!line.length) continue;
+            let text = '';
+            for (const n of line) {
+                if (n.nodeType === 3) text += n.nodeValue;
+                else if (n.nodeType === 1 && !n.matches('input, button, select, svg, img')) text += n.textContent;
+            }
+            text = norm(text);
+            if (!text || !/[A-Za-z]{2}/.test(text)) continue;
+            let ru = null;
+            const whole = translateText(text);
+            if (whole) ru = whole.ru;
+            else {
+                const m = text.match(/^([•·]\s*)?(.{1,40}?:)\s+(.+)$/);
+                if (m) {
+                    const a = translateText(m[2].replace(/:$/, ''));
+                    const b = translateText(m[3]);
+                    if (a && b) ru = a.ru + ': ' + b.ru;
+                    else if (b) ru = m[2] + ' ' + b.ru;
+                }
+            }
+            if (!ru || norm(ru).toLowerCase() === text.toLowerCase()) continue;
+            const sp = document.createElement('span');
+            sp.className = 'eux-bi-ru eux-bi-swarm eux-bi-ru-block';
+            sp.dataset.euxSwarm = '1';
+            sp.dataset.euxRich = '1';
+            sp.textContent = ru;
+            const last = line[line.length - 1];
+            last.parentNode.insertBefore(sp, last.nextSibling);
+        }
+    }
+
+
+    // ------------------------------------------------------------------ v2.6.0: image editor right-side layer buttons show EN only; RU goes into the tooltip
+    function fixEditorLayerButtons() {
+        if (UX.config.lang !== 'ru') return;
+        document.querySelectorAll('.image_editor_rightbar .image_editor_newlayer_button').forEach(btn => {
+            const ru = btn.querySelector(':scope > .eux-bi-ru');
+            if (!ru) return;
+            const ruText = norm(ru.dataset.euxRu || ru.textContent);
+            if (!ruText) return;
+            const base = btn.dataset.euxEdTitleOrig !== undefined ? btn.dataset.euxEdTitleOrig : (btn.getAttribute('title') || '');
+            if (btn.dataset.euxEdTitleOrig === undefined) btn.dataset.euxEdTitleOrig = base;
+            const want = base.includes(ruText) ? base : (base ? base + '\n\n— ' + ruText : ruText);
+            if (btn.getAttribute('title') !== want) btn.setAttribute('title', want);
+        });
+    }
+
     // ------------------------------------------------------------------ help popovers: translate before showing, keep below the "?" like stock
     function translatePopover(pop) {
         if (!pop || UX.config.lang !== 'ru') return;
@@ -663,6 +725,7 @@
                 if (el.classList.contains('safe-html-only') && el.parentElement && el.parentElement.classList.contains('translate') && ownRu(el.parentElement)) return;
                 applyToElement(el);
             });
+            translateRichHelp(pop);
         } catch (err) { console.error('[EnhancedUX bilingual popover]', err); }
     }
 
@@ -919,6 +982,8 @@
         setInterval(refreshPlaceholders, 2500);
         installPopoverHooks();
         installTitleFix();
+        fixEditorLayerButtons();
+        setInterval(fixEditorLayerButtons, 1500);
         toolbarReady = true;
         updatePromptToolbar();
         window.addEventListener('resize', queuePromptPlacement);
